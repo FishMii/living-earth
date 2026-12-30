@@ -31,8 +31,3 @@ byId('filter').onchange=byId('sort').onchange=renderList;
 byId('rows').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openProfile(RESIDENTS.find(r=>r.id===b.dataset.id))};
 byId('toggle').onclick=e=>{emptyWorld=!emptyWorld;e.target.textContent=emptyWorld?'Test: show sample world':'Test: show empty world';renderList()};
 renderList();
-document.getElementById('demo').onclick=()=>{
-  const members=RESIDENTS.filter(r=>r.groups.includes('Zodiac'));
-  const sheet=openSheet('Zodiac',`<p>${UI.dot(GROUPS.Zodiac)}${members.length} members</p>`+members.map(row).join(''));
-  sheet.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openProfile(members.find(r=>r.id===b.dataset.id)));
-};
