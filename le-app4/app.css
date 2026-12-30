@@ -12,3 +12,13 @@ nav button{flex:1;min-height:54px;display:flex;flex-direction:column;align-items
 nav button:active{transform:scale(.94)}
 nav button[aria-current]{color:var(--color-forest-text);font-weight:600}
 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#earth.page{padding:0;overflow:hidden;text-align:left}
+#globe3d{position:absolute;inset:0;touch-action:none}#globe3d canvas{display:block;touch-action:none}
+.earth-top,.earth-bottom{position:absolute;left:var(--space-4);right:var(--space-4);pointer-events:none}
+.earth-top{top:calc(env(safe-area-inset-top) + var(--space-3))}.earth-bottom{bottom:var(--space-3)}
+.bar{display:flex;align-items:center;gap:var(--space-2)}.bar b{flex:1;font-size:var(--text-section)}
+.icon{pointer-events:auto;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font-size:22px}
+.chips{display:flex;gap:var(--space-2);margin-top:var(--space-2)}.chips span,.date{background:#ffffff1a;border-radius:var(--radius-pill);padding:var(--space-1) var(--space-3);font-size:var(--text-caption)}
+.date{display:inline-block;margin-bottom:var(--space-2)}
+.earth-bottom details{pointer-events:auto;background:#1c2e38ee;border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
+#earth .earth-bottom p{margin:var(--space-2) 0 0;font-size:var(--text-caption)}

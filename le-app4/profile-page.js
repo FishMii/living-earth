@@ -6,7 +6,6 @@ const toggle=(t,on=true)=>`<label class="setting">${t}<input type="checkbox"${on
 const choice=(t,o)=>`<label class="setting">${t}<select>${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
 const SHEETS={
  'Time & Region':choice('Time zone',['Automatic'])+choice('Date format',['29 Dec 2026','2026-12-29'])+choice('Time display',['24-hour','12-hour']),
- 'Earth Display':toggle('Automatic rotation')+choice('Rotation speed',['Normal','Slow','Fast'])+toggle('Clouds')+toggle('City lights')+choice('Graphics quality',['Auto','High','Low']),
  'Notifications':toggle('Notifications',false)+toggle('Reminders',false),
  'Sound':toggle('Music')+toggle('Sound effects')
 };
@@ -17,7 +16,7 @@ function renderProfile(){
   byId('profile').innerHTML=`<h1>Profile</h1>
   <button class="card identity" id="open-edit"><span class="avatar big" id="me"></span><b id="me-name"></b><small>Member since ${fmt(player.since)}</small><span class="badge">World Owner</span><span class="edit-link">Edit Profile</span></button>
   <h2>My World</h2><div class="stats">${UI.stat(empty?0:RESIDENTS.length,'Residents')}${UI.stat(empty?0:Object.keys(GROUPS).length,'Groups')}${UI.stat('2 days','World Age')}${UI.stat('30 Dec','Last Updated')}</div>
-  <h2>Preferences</h2><div class="list">${Object.keys(SHEETS).map(setting).join('')}</div>
+  <h2>Preferences</h2><div class="list">${['Time & Region','Earth Display','Notifications','Sound'].map(setting).join('')}</div>
   <h2>Account &amp; Data</h2><div class="list">${['Account Information','Data Backup & Restore','Privacy','About Living Earth'].map(setting).join('')}</div>`;
   paint(byId('me'));byId('me-name').textContent=player.name;
 }
@@ -39,7 +38,8 @@ function openEdit(){
 }
 byId('profile').onclick=e=>{
   if(e.target.closest('#open-edit'))return openEdit();
-  const s=e.target.closest('[data-s]');if(s)openSheet(s.dataset.s,SHEETS[s.dataset.s]||later);
+  const s=e.target.closest('[data-s]');if(s&&s.dataset.s==='Earth Display')return byId('e-set').click();
+  if(s)openSheet(s.dataset.s,SHEETS[s.dataset.s]||later);
 };
 byId('toggle').addEventListener('click',renderProfile);
 renderProfile();
