@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Living Earth – Test</title>
+<style>
+body{margin:0;background:#F5F1E5;color:#34483B;font:16px/1.5 -apple-system,Inter,sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px)}
+h1{font-size:26px;margin:0 0 4px}p{color:#586459;margin:0 0 16px}
+dl{background:#FFFEF9;border-radius:20px;padding:6px 16px;box-shadow:0 4px 16px #34483b18}
+div.r{display:flex;justify-content:space-between;gap:12px;padding:10px 0}
+dt{color:#586459}dd{margin:0;font-weight:600;text-align:right}
+button{width:100%;min-height:50px;border:0;border-radius:25px;background:#477C58;color:#fff;font:600 16px -apple-system,sans-serif;touch-action:manipulation}
+button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<h1>Living Earth</h1>
+<p>Phase 1 test page</p>
+<dl>
+<div class="r"><dt>JavaScript</dt><dd id="js">Not running</dd></div>
+<div class="r"><dt>WebGL (for 3D)</dt><dd id="gl">–</dd></div>
+<div class="r"><dt>Screen size</dt><dd id="size">–</dd></div>
+<div class="r"><dt>iOS version reported</dt><dd id="os">–</dd></div>
+<div class="r"><dt>Local time</dt><dd id="time">–</dd></div>
+</dl>
+<button id="tap">Tap me: 0</button>
+<script>
+const $=id=>document.getElementById(id);
+$('js').textContent='Running';
+const c=document.createElement('canvas');
+$('gl').textContent=c.getContext('webgl')?'Supported':'Not supported';
+const size=()=>$('size').textContent=innerWidth+' × '+innerHeight;
+size();addEventListener('resize',size);
+const m=navigator.userAgent.match(/OS (\d+[_\d]*) like/);
+$('os').textContent=m?m[1].replace(/_/g,'.'):'Not available';
+const tick=()=>$('time').textContent=new Date().toLocaleTimeString('en-GB');
+tick();setInterval(tick,1000);
+let n=0;$('tap').onclick=()=>$('tap').textContent='Tap me: '+(++n);
+</script>
+</body>
+</html>

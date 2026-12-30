@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Living Earth – Tokens</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body{margin:0;background:var(--color-cream);color:var(--color-earth);font:var(--text-body)/1.5 var(--font-body);padding:calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + 90px)}
+h1{font-size:var(--text-title);margin:0}h2{font-size:var(--text-section);margin:var(--space-6) 0 var(--space-3)}
+.card{background:var(--color-warm-white);border-radius:var(--radius-lg);padding:var(--space-4);box-shadow:var(--shadow-card)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.sw{padding:0;overflow:hidden;font-size:var(--text-caption)}.sw i{display:block;height:52px}.sw span{display:block;padding:var(--space-2) var(--space-3)}
+p{margin:var(--space-1) 0}
+button{width:100%;min-height:48px;margin-top:var(--space-3);border:0;border-radius:var(--radius-pill);font:600 var(--text-card) var(--font-body);touch-action:manipulation;transition:transform var(--duration-fast)}
+button:active{transform:scale(.96)}
+.r{display:flex;gap:var(--space-2)}.r div{flex:1;height:52px;background:var(--color-sage);display:grid;place-items:center;font-size:var(--text-caption)}
+</style>
+</head>
+<body>
+<h1>Design Tokens</h1>
+<p style="color:var(--color-muted-text)">Soft Nature · Phase 1</p>
+<h2>Colors</h2><div class="grid" id="colors"></div>
+<h2>Small text</h2>
+<div class="card">
+<p style="color:var(--color-muted);font-size:var(--text-caption)">Original muted: Added 29 Dec 2026</p>
+<p style="color:var(--color-muted-text);font-size:var(--text-caption)">Adjusted muted: Added 29 Dec 2026</p>
+<p style="color:var(--color-forest-text);font-size:var(--text-caption)">Forest text: Primary Group</p>
+<p style="color:var(--color-ocean-text);font-size:var(--text-caption)">Ocean text: View details</p>
+</div>
+<h2>Type</h2><div class="card" id="type"></div>
+<h2>Radius</h2>
+<div class="r"><div style="border-radius:var(--radius-sm)">12</div><div style="border-radius:var(--radius-md)">16</div><div style="border-radius:var(--radius-lg)">20</div><div style="border-radius:var(--radius-xl)">24</div><div style="border-radius:var(--radius-sheet)">28</div></div>
+<h2>Buttons</h2>
+<button style="background:var(--color-forest);color:#fff">Primary</button>
+<button style="background:var(--color-light-sand);color:var(--color-earth)">Secondary</button>
+<button style="background:var(--color-ocean-text);color:#fff">Information</button>
+<button disabled style="background:#dcd9cf;color:#77776f">Disabled</button>
+<script>
+const $=id=>document.getElementById(id),css=getComputedStyle(document.documentElement);
+$('colors').innerHTML=['forest','ocean','sand','cream','earth','sage','mist','light-sand','warm-white','muted'].map(n=>`<div class="card sw"><i style="background:var(--color-${n})"></i><span><b>${n}</b><br>${css.getPropertyValue('--color-'+n).trim()}</span></div>`).join('');
+$('type').innerHTML=[['title','Page Title'],['stat','1,248'],['section','Section Title'],['card','Card Title'],['body','Body text for residents'],['caption','Caption']].map(([k,t])=>`<p style="font-size:var(--text-${k});font-weight:${k==='body'||k==='caption'?400:600}">${t}</p>`).join('');
+</script>
+</body>
+</html>

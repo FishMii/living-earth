@@ -1,0 +1,12 @@
+:root{
+--color-forest:#477C58;--color-ocean:#5B9FC4;--color-sand:#D6BD8C;--color-cream:#F5F1E5;--color-earth:#34483B;
+--color-sage:#A8BFA4;--color-mist:#DCEAF0;--color-light-sand:#EAE0CB;--color-warm-white:#FFFEF9;--color-muted:#7C897E;
+--color-muted-text:#586459;--color-forest-text:#3B6A4A;--color-ocean-text:#2A6585;--color-neutral-marker:#9A9D99;
+--font-body:-apple-system,Inter,sans-serif;
+--text-title:26px;--text-section:18px;--text-card:16px;--text-body:15px;--text-caption:13px;--text-stat:28px;
+--radius-sm:12px;--radius-md:16px;--radius-lg:20px;--radius-xl:24px;--radius-sheet:28px;--radius-pill:999px;
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;
+--shadow-card:0 4px 16px rgba(52,72,59,.1);
+--duration-fast:150ms;--duration-normal:250ms;--duration-slow:320ms;
+}
+@media (prefers-reduced-motion:reduce){:root{--duration-fast:0ms;--duration-normal:0ms;--duration-slow:0ms}}
