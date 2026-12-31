@@ -1,3 +1,4 @@
+var R=id=>S.slot?.[id]||id;
 const $=id=>document.getElementById(id),pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+(Math.random()*(b-a+1)|0);
 const ATTR=['Physical','Intelligence','Personality','Social','Combat','Leadership'];
 // id, name, role, age offset, family, trait
@@ -29,6 +30,7 @@ function upgrade(){S.birth??=Date.now()-(S.months||0)*YEAR/12;S.pending??=[];S.s
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)newLife();upgrade();save();
+for(const p of Object.values(S.people||{}))if(p.id!==S.me)NPCS[p.id]=[p.name,'Villager',-p.born,0,p.trait];
 // growth rule per race. Placeholder values, not canon. msPerYear: real time for one year of age
 const RACES={Human:{msPerYear:864e5,stages:[[0,'Infant'],[3,'Child'],[12,'Teenager'],[18,'Adult'],[45,'Middle age'],[65,'Elder']]}},RULE=RACES.Human;
 let years=()=>S.age0+(Date.now()-S.anchor)/RULE.msPerYear,age=()=>years()|0;let npcYears=id=>NPCS[id][2]+years(),npcAge=id=>npcYears(id)|0;
@@ -82,7 +84,7 @@ function clock(){const d=new Date();$('clock').innerHTML=`<b>${d.toLocaleDateStr
 function world_(){const h=new Date().getHours(),night=h<6||h>=22,t=S.task,list=ACTS();
  const state=t?`You are busy: ${t.label.toLowerCase()}.`:night?'The house is quiet. You are resting in bed.':h<12?(age()<5?'Morning light falls on your blanket while your mother works.':'You sit by the window and watch the village wake.'):h<18?(age()<5?'You watch the people moving around the house.':'The afternoon is calm. You are at home, thinking.'):'The family gathers as the evening cools.';
  $('life').innerHTML=S.pending.map(i=>{const e=EVENTS[i];return `<div class="card"><small>Event</small><br><b>${e[2]}</b><p>${e[3]}</p>${e[4].map((c,j)=>`<button class="btn secondary" data-e="${i}" data-c="${j}">${c[0]}</button>`).join('')}</div>`}).join('')+
- `<div class="card"><b>Daily life</b><p>${state}</p><small>Mood: ${S.mood} · Body: ${night?'Sleepy':'Well'} · Place: Home village<br>Elena is ${doing('mum')}; Rowan is ${doing('dad')}.</small>${S.result?`<p>${S.result}</p>`:''}</div>`+
+ `<div class="card"><b>Daily life</b><p>${state}</p><small>Mood: ${S.mood} · Body: ${night?'Sleepy':'Well'} · Place: Home village<br>${NPCS[R('mum')]?.[0]||'Your mother'} is ${doing('mum')}; ${NPCS[R('dad')]?.[0]||'your father'} is ${doing('dad')}.</small>${S.result?`<p>${S.result}</p>`:''}</div>`+
  (t?`<div class="card"><b>${t.label}</b><p id="left"></p><button class="btn secondary" id="stop">Stop (no reward)</button></div>`:'<h2>What will you do?</h2>'+list.map((a,i)=>`<button class="btn secondary" data-a="${i}">${a[0]} · ${a[1]<60?a[1]+' min':a[1]/60+' h'}</button>`).join(''))}
 function people(){
  $('index').innerHTML=`<h1>People</h1><p>Those you have met.</p>`+Object.keys(S.known).map(person).join('');

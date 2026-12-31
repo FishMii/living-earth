@@ -7,7 +7,7 @@ function setup(){S.gen??=1;S.history??=[];S.traits??={};S.world0??=S.anchor-S.ag
  Object.assign(NPCS,ORIG,S.roster||{});for(const id in NPCS)S.npcDie[id]??=lifeRoll();save()}
 const worldYears=()=>(Date.now()-S.world0)/RULE.msPerYear;
 npcYears=id=>Math.min(NPCS[id][2]+worldYears(),S.npcDie[id]);
-const alive=id=>NPCS[id][2]+worldYears()<S.npcDie[id];
+let alive=id=>NPCS[id][2]+worldYears()<S.npcDie[id];
 const NOTE=['Siblings and illness: not built yet.','School and talent discovery: not built yet.','Career training and adventurer guild: not built yet.','Marriage, business, military and politics: not built yet.','Heirs and inheritance planning: not built yet.','Health decline and wills: not built yet.'];
 // label, minutes, gain, npc, affinity, map cells, temperament
 const BY_STAGE=[
