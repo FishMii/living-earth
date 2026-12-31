@@ -1,7 +1,7 @@
-#mapwrap{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#0E1B24}
-#map{position:absolute;left:0;top:0;width:1774px;height:887px;transform-origin:0 0}#map img{display:block;width:100%;-webkit-user-drag:none}
-#fog{position:absolute;inset:0}
-#hud{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;background:#0e1b24dd;border-radius:var(--radius-md);padding:8px 14px;text-align:left}
-#event{position:absolute;left:12px;right:12px;bottom:10px;max-height:52%;overflow-y:auto;background:var(--color-cream);color:var(--color-earth);border-radius:var(--radius-xl);padding:14px;text-align:left}
-#earth #event p{color:var(--color-muted-text);margin:4px 0 10px}#event .btn{min-height:44px;margin:0 0 8px}
+#earth.page{background:var(--color-cream);color:var(--color-earth);text-align:left;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 24px}
+#earth p{color:var(--color-muted-text);margin:4px 0 10px}
+#vp{height:36vh;min-height:220px;border:3px solid var(--color-earth);border-radius:var(--radius-md);overflow:hidden}
+#vp canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+#place{display:block;color:var(--color-muted-text);margin:6px 2px 12px}
+#life .btn{min-height:44px;margin:0 0 8px}#life .card .btn{margin-top:4px}
 textarea{width:100%;box-sizing:border-box;min-height:80px;font:16px var(--font-body);border:1px solid var(--color-sage);border-radius:var(--radius-md);padding:10px}

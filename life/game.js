@@ -17,45 +17,70 @@ const EVENTS=[
 [7,15,'Market day','A merchant’s cart arrives.',[['Help sell goods',5,{Social:2},'mira',12,'Mira says you have a good voice.'],['Look around the cart',2,{Intelligence:1},'mira',3,'She closes one box quickly.']]],
 [9,15,'A hurt bird','You and Finn find a bird with a bad wing.',[['Care for it',4,{Personality:2},'finn',14,'Weeks later, it flies.'],['Fetch an adult',1,{Social:1},'gran',6,'Gran shows you what to do.']]],
 [0,15,'An ordinary season','Days pass at home.',[['Help the family',4,{Physical:1},'dad',5,'Dad nods at your work.'],['Wander and think',4,{Intelligence:1},null,0,'You notice small changes.']]]];
-const KEY='le-life1';let S;
-function newLife(){S={name:pick(['Ari','Robin','Sol','Wren','Kai']),sex:pick(['Girl','Boy']),months:0,attr:ATTR.map(()=>rnd(1,5)),
- known:{mum:{a:50,t:60},dad:{a:45,t:55},gran:{a:40,t:50}},notes:{},log:['Born in a village on the grassland.'],ev:0,last:''}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S){newLife();S.ev=0;save()}
-const age=()=>S.months/12|0,npcAge=id=>NPCS[id][2]+age();
-const VX=795,VY=405,view={x:0,y:0,s:1};
-$('earth').innerHTML=`<div id="mapwrap"><div id="map"><img src="map.jpg" alt="World map" draggable="false"><div id="fog"></div></div></div><div id="hud"></div><div id="event"></div>`;
-const wrap=$('mapwrap'),pts=new Map();
-function place(){const w=wrap.clientWidth,h=wrap.clientHeight;view.s=Math.max(w/1774,h/887,Math.min(3,view.s));view.x=Math.min(0,Math.max(w-1774*view.s,view.x));view.y=Math.min(0,Math.max(h-887*view.s,view.y));$('map').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
-function home(){view.s=1.3;view.x=wrap.clientWidth/2-VX*view.s;view.y=wrap.clientHeight*.35-VY*view.s;place()}
-wrap.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);wrap.setPointerCapture(e.pointerId)};
-wrap.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;
- if(pts.size===1){view.x+=e.clientX-p[0];view.y+=e.clientY-p[1]}
- else{const o=[...pts].find(([i])=>i!==e.pointerId)[1],k=Math.hypot(e.clientX-o[0],e.clientY-o[1])/(Math.hypot(p[0]-o[0],p[1]-o[1])||1),r=wrap.getBoundingClientRect(),cx=(e.clientX+o[0])/2-r.left,cy=(e.clientY+o[1])/2-r.top,s=Math.max(.3,Math.min(3,view.s*k)),f=s/view.s;view.x=cx-(cx-view.x)*f;view.y=cy-(cy-view.y)*f;view.s=s}
- pts.set(e.pointerId,[e.clientX,e.clientY]);place()};
-wrap.onpointerup=wrap.onpointercancel=e=>pts.delete(e.pointerId);
 const bar=(label,v)=>`<div class="card"><b>${label}</b> <span style="float:right">${v}</span></div>`;
 function person(id){const n=NPCS[id],k=S.known[id];return `<button class="card person" data-n="${id}">${UI.avatar(n[0])}<div><b>${n[0]}</b><small>${n[1]} · age ${npcAge(id)}</small><small>Affinity ${k.a}</small></div></button>`}
 function detail(id){const n=NPCS[id],k=S.known[id],s=openSheet(n[0],bar('Role',n[1])+bar('Age',npcAge(id))+bar('Affinity',k.a)+bar('Trust',k.t)+bar('Personality',k.a>=30||n[3]?n[4]:'???')+bar('Secret','???')+'<h2>My notes</h2><textarea maxlength="500"></textarea>');
  const t=s.querySelector('textarea');t.value=S.notes[id]||'';t.oninput=()=>{S.notes[id]=t.value;save()}}
 const groups=()=>({Family:Object.keys(S.known).filter(i=>NPCS[i][3]),Friends:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a>=20),Acquaintances:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a<20)});
-function render(){
- $('hud').innerHTML=`<b>${S.name}</b> · Human ${S.sex}<br><small>Age ${age()} · Year ${age()+1}, Month ${S.months%12+1}</small>`;
- const r=90+Math.min(age(),15)*16;$('fog').style.background=`radial-gradient(circle at ${VX}px ${VY}px,transparent ${r}px,rgba(14,27,36,.96) ${r+90}px)`;
- const ev=EVENTS[S.ev];
- $('event').innerHTML=age()>=16?'<b>Childhood is over</b><p>Adult life comes in the next version.</p>':`<b>${ev[2]}</b><p>${S.result?S.result+'<br><br>':''}${ev[3]}</p>`+ev[4].map((c,i)=>`<button class="btn${i?' secondary':''}" data-c="${i}">${c[0]} · ${c[1]} mo</button>`).join('');
+const KEY='le-life1',MIN=6e4,YEAR=365.25*864e5,HOME=[133,68],GW=37;let S;
+function newLife(){S={name:pick(['Ari','Robin','Sol','Wren','Kai']),sex:pick(['Girl','Boy']),birth:Date.now(),attr:ATTR.map(()=>rnd(1,5)),known:{mum:{a:50,t:60},dad:{a:45,t:55},gran:{a:40,t:50}},notes:{},log:['Born in a village on the grassland.']}}
+function upgrade(){S.birth??=Date.now()-(S.months||0)*YEAR/12;S.pending??=[];S.seen??={};S.next??=Date.now()+2*MIN;S.task??=null;S.mood??='Calm';
+ if(!S.explored){S.explored=[];for(let y=0;y<19;y++)for(let x=0;x<GW;x++)if(Math.hypot(x*8+4-HOME[0],y*8+4-HOME[1])<22)S.explored.push(y*GW+x)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)newLife();upgrade();save();
+const age=()=>(Date.now()-S.birth)/YEAR|0,npcAge=id=>NPCS[id][2]+age();
+$('earth').innerHTML=`<div id="clock" class="card"></div><div id="vp"><canvas></canvas></div><small id="place">Drag, pinch or scroll the map. Tap a discovered place.</small><div id="life"></div>`;
+const PLACES=[[133,68,'Home village','Houses circle a pond.'],[77,71,'Small settlement','A ring of red roofs.'],[108,81,'Small settlement','A few houses near the fields.'],[99,73,'Fields','Golden crops.'],[210,62,'The World Tree','A vast tree in the Primeval Forest.']];
+const cv=$('vp').firstChild,cx=cv.getContext('2d'),mk=()=>Object.assign(document.createElement('canvas'),{width:296,height:148}),base=mk(),world=mk(),view={s:3,x:0,y:0},pts=new Map();let moved=0;
+const known=(x,y)=>S.explored.includes((y/8|0)*GW+(x/8|0));
+function compose(){const w=world.getContext('2d');
+ for(let y=0;y<148;y+=2)for(let x=0;x<296;x+=2){w.fillStyle=['#dfe8ee','#cfdbe5','#eef3f6','#c3d1dd'][((Math.sin((x>>3)*12.9+(y>>2)*78.2)*437%4)+4)%4|0];w.fillRect(x,y,2,2)}
+ S.explored.forEach(i=>{const x=i%GW*8,y=(i/GW|0)*8;w.drawImage(base,x,y,8,8,x,y,8,8)});draw()}
+function draw(){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ view.s=Math.max(W/296,H/148,Math.min(10,view.s));view.x=Math.min(0,Math.max(W-296*view.s,view.x));view.y=Math.min(0,Math.max(H-148*view.s,view.y));
+ cx.imageSmoothingEnabled=false;cx.drawImage(world,view.x,view.y,296*view.s,148*view.s);
+ PLACES.filter(p=>known(p[0],p[1])).forEach(p=>{cx.fillStyle='#fff';cx.fillRect(view.x+p[0]*view.s-4,view.y+p[1]*view.s-4,8,8);cx.fillStyle='#C9785D';cx.fillRect(view.x+p[0]*view.s-2,view.y+p[1]*view.s-2,4,4)})}
+function zoom(k,px,py){const s=Math.max(2,Math.min(10,view.s*k)),f=s/view.s;view.x=px-(px-view.x)*f;view.y=py-(py-view.y)*f;view.s=s;draw()}
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,...at(e))};
+cv.onpointerdown=e=>{if(!pts.size)moved=0;pts.set(e.pointerId,at(e));cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const n=at(e);moved+=Math.hypot(n[0]-p[0],n[1]-p[1]);
+ if(pts.size===1){view.x+=n[0]-p[0];view.y+=n[1]-p[1];draw()}else{const o=[...pts].find(([i])=>i!==e.pointerId)[1];moved+=20;zoom(Math.hypot(n[0]-o[0],n[1]-o[1])/(Math.hypot(p[0]-o[0],p[1]-o[1])||1),(n[0]+o[0])/2,(n[1]+o[1])/2)}pts.set(e.pointerId,n)};
+cv.onpointerup=e=>{pts.delete(e.pointerId);if(moved<8){const [a,b]=at(e),p=PLACES.find(p=>known(p[0],p[1])&&Math.hypot(view.x+p[0]*view.s-a,view.y+p[1]*view.s-b)<18);$('place').textContent=p?p[2]+': '+p[3]:'Nothing noted here.'}};
+cv.onpointercancel=e=>pts.delete(e.pointerId);
+function center(){view.s=4;view.x=cv.clientWidth/2-HOME[0]*4;view.y=cv.clientHeight/2-HOME[1]*4;draw()}
+const img=new Image();img.onload=()=>{const b=base.getContext('2d');b.drawImage(img,0,0,296,148);const d=b.getImageData(0,0,296,148);d.data.forEach((v,i)=>{if(i%4<3)d.data[i]=Math.min(255,Math.round(v/36)*36)});b.putImageData(d,0,0);compose();center()};img.src='map.jpg';
+// daily actions: label, minutes, gain, npc, affinity, explore cells
+const ACTS=()=>age()<5?[['Rest',30,{}],['Cuddle with family',30,{Personality:1},'mum',3],['Look around',60,{Intelligence:1}],['Outing with family',60,{},'dad',3,3]]
+ :[['Rest',30,{}],['Read a book',60,{Intelligence:1}],['Practise a skill',120,{Physical:1}],['Chat with family',30,{Social:1},'mum',3],['Take a walk',60,{},null,0,2],['Explore further',120,{},null,0,6]];
+function reveal(n){for(;n>0;n--){const f=[];for(let i=0;i<GW*19;i++)if(!S.explored.includes(i)&&[i%GW?i-1:-1,i%GW<GW-1?i+1:-1,i-GW,i+GW].some(j=>S.explored.includes(j))){f.push(i)}if(!f.length)return;const d=i=>Math.hypot(i%GW*8-HOME[0],(i/GW|0)*8-HOME[1]);f.sort((a,b)=>d(a)-d(b));S.explored.push(pick(f.slice(0,8)))}}
+function relate(id,aff){if(!id)return '';let met='';if(!S.known[id]){S.known[id]={a:0,t:10};met=` You met ${NPCS[id][0]}.`}const k=S.known[id];k.a=Math.max(0,Math.min(100,k.a+aff));k.t=Math.max(0,Math.min(100,k.t+(aff>0?1:-3)));return met}
+const gainIt=g=>{for(const a in g)S.attr[ATTR.indexOf(a)]+=g[a]};
+const doing=id=>{const h=new Date().getHours();return h<6||h>=22?'sleeping':id==='mum'?(h<12?'baking':'at home'):id==='dad'?(h<17?'working wood':'at home'):h<12?'busy with morning work':h<18?'out in the village':'having supper'};
+const seasonName=m=>['Winter','Spring','Summer','Autumn'][(m+1)%12/3|0];
+function clock(){const d=new Date();$('clock').innerHTML=`<b>${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><br><span>${d.toLocaleTimeString('en-GB')}</span> · ${seasonName(d.getMonth())}<br><small>${S.name} · Human ${S.sex} · age ${age()}</small>`}
+function world_(){const h=new Date().getHours(),night=h<6||h>=22,t=S.task,list=ACTS();
+ const state=t?`You are busy: ${t.label.toLowerCase()}.`:night?'The house is quiet. You are resting in bed.':h<12?(age()<5?'Morning light falls on your blanket while your mother works.':'You sit by the window and watch the village wake.'):h<18?(age()<5?'You watch the people moving around the house.':'The afternoon is calm. You are at home, thinking.'):'The family gathers as the evening cools.';
+ $('life').innerHTML=S.pending.map(i=>{const e=EVENTS[i];return `<div class="card"><small>Event</small><br><b>${e[2]}</b><p>${e[3]}</p>${e[4].map((c,j)=>`<button class="btn secondary" data-e="${i}" data-c="${j}">${c[0]}</button>`).join('')}</div>`}).join('')+
+ `<div class="card"><b>Daily life</b><p>${state}</p><small>Mood: ${S.mood} · Body: ${night?'Sleepy':'Well'} · Place: Home village<br>Elena is ${doing('mum')}; Rowan is ${doing('dad')}.</small>${S.result?`<p>${S.result}</p>`:''}</div>`+
+ (t?`<div class="card"><b>${t.label}</b><p id="left"></p><button class="btn secondary" id="stop">Stop (no reward)</button></div>`:'<h2>What will you do?</h2>'+list.map((a,i)=>`<button class="btn secondary" data-a="${i}">${a[0]} · ${a[1]<60?a[1]+' min':a[1]/60+' h'}</button>`).join(''))}
+function people(){
  $('index').innerHTML=`<h1>People</h1><p>Those you have met.</p>`+Object.keys(S.known).map(person).join('');
  $('groups').innerHTML=`<h1>Groups</h1><p>Your circles.</p><div class="cards">`+Object.entries(groups()).map(([g,l],i)=>`<button class="group" data-g="${g}"><span class="cover" style="background:${['#C9785D','#3E7C72','#6F9A55'][i]}">${g[0]}</span><b>${g}</b><small>${l.length} people</small></button>`).join('')+'</div>';
- $('profile').innerHTML=`<h1>${S.name}</h1><p>Human ${S.sex} · age ${age()}</p><div class="stats">${ATTR.map((a,i)=>UI.stat(S.attr[i],a)).join('')}</div><h2>Life story</h2>${S.log.slice(-12).reverse().map(l=>`<div class="card">${l}</div>`).join('')}<button class="btn secondary" id="reset">Start a new life</button>`;
-}
-$('event').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;
- const ev=EVENTS[S.ev],c=ev[4][b.dataset.c],[label,m,gain,id,aff,res]=c;S.months+=m;
- for(const a in gain)S.attr[ATTR.indexOf(a)]+=gain[a];
- let met='';if(id){if(!S.known[id]){S.known[id]={a:0,t:10};met=` You met ${NPCS[id][0]}.`}const k=S.known[id];k.a=Math.max(0,Math.min(100,k.a+aff));k.t=Math.max(0,Math.min(100,k.t+(aff>0?3:-5)))}
- S.result=res+met+' ('+Object.entries(gain).map(([a,v])=>a+' +'+v).join(', ')+')';S.log.push(`Age ${age()}: ${ev[2]}. ${res}`);
- const pool=EVENTS.map((x,i)=>i).filter(i=>i!==S.ev&&age()>=EVENTS[i][0]&&age()<=EVENTS[i][1]);if(pool.length)S.ev=pick(pool);save();render();$('event').scrollTop=0};
+ $('profile').innerHTML=`<h1>${S.name}</h1><p>Human ${S.sex} · age ${age()}</p><div class="stats">${ATTR.map((a,i)=>UI.stat(S.attr[i],a)).join('')}</div><h2>Life story</h2>${S.log.slice(-12).reverse().map(l=>`<div class="card">${l}</div>`).join('')}<button class="btn secondary" id="reset">Start a new life</button>`}
+const render=()=>{world_();people();clock()};
+function tick(){const now=Date.now(),t=S.task;let changed=false;clock();
+ if(t&&now>=t.end){gainIt(t.gain);const met=relate(t.npc,t.aff||0);if(t.cells){reveal(t.cells);compose()}S.result=`${t.label} finished.${met}`;S.log.push(S.result);S.task=null;changed=true}
+ if(now>=S.next){const pool=EVENTS.map((e,i)=>i).filter(i=>age()>=EVENTS[i][0]&&age()<=EVENTS[i][1]&&!S.pending.includes(i)&&now-(S.seen[i]||0)>864e5);if(pool.length&&S.pending.length<3){S.pending.push(pick(pool));changed=true}S.next=now+rnd(15,45)*MIN;save()}
+ if(changed){save();render()}
+ if(S.task&&$('left')){const s=Math.ceil((S.task.end-now)/1000);$('left').textContent=`Time left: ${s/3600|0}h ${s%3600/60|0}m ${s%60}s`}}
+$('earth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e){const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`)}
+ else if(b.dataset.a){const [label,min,gain,npc,aff,cells]=ACTS()[b.dataset.a];S.task={label,gain,npc,aff,cells,end:Date.now()+min*MIN};S.result=''}
+ else if(b.id==='stop')S.task=null;else return;save();render();tick()});
 $('index').onclick=e=>{const b=e.target.closest('[data-n]');if(b)detail(b.dataset.n)};
 $('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,s=openSheet(g,groups()[g].map(person).join('')||'<p>Nobody yet.</p>');s.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>detail(x.dataset.n))};
-$('profile').onclick=e=>{if(!e.target.closest('#reset'))return;const s=openSheet('New life?','<p>This erases the current life.</p><button class="btn" id="yes">Start again</button>');s.querySelector('#yes').onclick=()=>{newLife();save();render();home();s.querySelector('.close').click()}};
-render();home();addEventListener('resize',place);
+$('profile').onclick=e=>{if(!e.target.closest('#reset'))return;const s=openSheet('New life?','<p>This erases the current life and explored map.</p><button class="btn" id="yes">Start again</button>');s.querySelector('#yes').onclick=()=>{newLife();upgrade();save();render();compose();center();s.querySelector('.close').click()}};
+render();tick();setInterval(tick,1000);addEventListener('resize',draw);
+document.querySelector('[data-p=earth]').addEventListener('click',()=>setTimeout(draw,50));
