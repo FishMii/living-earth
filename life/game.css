@@ -5,3 +5,4 @@
 #place{display:block;color:var(--color-muted-text);margin:6px 2px 12px}
 #life .btn{min-height:44px;margin:0 0 8px}#life .card .btn{margin-top:4px}
 textarea{width:100%;box-sizing:border-box;min-height:80px;font:16px var(--font-body);border:1px solid var(--color-sage);border-radius:var(--radius-md);padding:10px}
+progress{display:block;width:100%;height:10px;margin:8px 0;accent-color:var(--color-forest)}

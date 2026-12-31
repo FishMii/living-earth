@@ -19,17 +19,36 @@ const EVENTS=[
 [0,15,'An ordinary season','Days pass at home.',[['Help the family',4,{Physical:1},'dad',5,'Dad nods at your work.'],['Wander and think',4,{Intelligence:1},null,0,'You notice small changes.']]]];
 const bar=(label,v)=>`<div class="card"><b>${label}</b> <span style="float:right">${v}</span></div>`;
 function person(id){const n=NPCS[id],k=S.known[id];return `<button class="card person" data-n="${id}">${UI.avatar(n[0])}<div><b>${n[0]}</b><small>${n[1]} · age ${npcAge(id)}</small><small>Affinity ${k.a}</small></div></button>`}
-function detail(id){const n=NPCS[id],k=S.known[id],s=openSheet(n[0],bar('Role',n[1])+bar('Age',npcAge(id))+bar('Affinity',k.a)+bar('Trust',k.t)+bar('Personality',k.a>=30||n[3]?n[4]:'???')+bar('Secret','???')+'<h2>My notes</h2><textarea maxlength="500"></textarea>');
+function detail(id){const n=NPCS[id],k=S.known[id],s=openSheet(n[0],bar('Role',n[1])+growth(npcYears(id))+(npcYears(id)>=18?bar('Status','Commoner')+bar('Work points',(npcYears(id)-18|0)*5):'')+bar('Affinity',k.a)+bar('Trust',k.t)+bar('Personality',k.a>=30||n[3]?n[4]:'???')+bar('Secret','???')+'<h2>My notes</h2><textarea maxlength="500"></textarea>');
  const t=s.querySelector('textarea');t.value=S.notes[id]||'';t.oninput=()=>{S.notes[id]=t.value;save()}}
 const groups=()=>({Family:Object.keys(S.known).filter(i=>NPCS[i][3]),Friends:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a>=20),Acquaintances:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a<20)});
 const KEY='le-life1',MIN=6e4,YEAR=365.25*864e5,HOME=[133,68],GW=37;let S;
 function newLife(){S={name:pick(['Ari','Robin','Sol','Wren','Kai']),sex:pick(['Girl','Boy']),birth:Date.now(),attr:ATTR.map(()=>rnd(1,5)),known:{mum:{a:50,t:60},dad:{a:45,t:55},gran:{a:40,t:50}},notes:{},log:['Born in a village on the grassland.']}}
-function upgrade(){S.birth??=Date.now()-(S.months||0)*YEAR/12;S.pending??=[];S.seen??={};S.next??=Date.now()+2*MIN;S.task??=null;S.mood??='Calm';
+function upgrade(){S.birth??=Date.now()-(S.months||0)*YEAR/12;S.pending??=[];S.seen??={};S.next??=Date.now()+2*MIN;S.task??=null;S.mood??='Calm';S.points??={};S.skills??={};if(S.anchor===undefined){S.age0=(Date.now()-S.birth)/YEAR;S.anchor=Date.now()}
  if(!S.explored){S.explored=[];for(let y=0;y<19;y++)for(let x=0;x<GW;x++)if(Math.hypot(x*8+4-HOME[0],y*8+4-HOME[1])<22)S.explored.push(y*GW+x)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)newLife();upgrade();save();
-const age=()=>(Date.now()-S.birth)/YEAR|0,npcAge=id=>NPCS[id][2]+age();
+// growth rule per race. Placeholder values, not canon. msPerYear: real time for one year of age
+const RACES={Human:{msPerYear:864e5,stages:[[0,'Infant'],[3,'Child'],[12,'Teenager'],[18,'Adult'],[45,'Middle age'],[65,'Elder']]}},RULE=RACES.Human;
+const years=()=>S.age0+(Date.now()-S.anchor)/RULE.msPerYear,age=()=>years()|0,npcYears=id=>NPCS[id][2]+years(),npcAge=id=>npcYears(id)|0;
+const stageOf=y=>RULE.stages.filter(x=>y>=x[0]).at(-1)[1];
+const dur=ms=>{const m=Math.ceil(ms/6e4);return m>=1440?`${m/1440|0}d ${m%1440/60|0}h`:`${m/60|0}h ${m%60}m`};
+const meter=(label,v,text)=>`<div class="card"><b>${label}</b><progress max="1" value="${v}"></progress><small>${text}</small></div>`;
+function growth(y){const next=RULE.stages.find(x=>x[0]>y),f=y%1;
+ return meter(`Age ${y|0} · ${stageOf(y)}`,f,`${Math.floor(f*100)}% of this year · next birthday in ${dur((1-f)*RULE.msPerYear)}<br>${next?`Next stage: ${next[1]} in ${dur((next[0]-y)*RULE.msPerYear)} (${new Date(Date.now()+(next[0]-y)*RULE.msPerYear).toLocaleDateString('en-GB')})`:'Final life stage'}`)}
+const CATS=['Life deeds','Work','Business','Community','Military','Politics'];
+const earn=(c,n)=>{S.points[c]=(S.points[c]||0)+n};
+const total=()=>Object.values(S.points).reduce((a,b)=>a+b,0);
+function statusHTML(){const friends=Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a>=20).length;
+ // [condition, current, needed]; null current = system not built yet
+ const need=[['Progress Points',total(),200],['Adult age',age(),18],['Friends outside family',friends,3],['Wealth and property',null,1]];
+ const pct=need.reduce((t,[,c,n])=>t+Math.min(1,(c||0)/n),0)/need.length;
+ return `<h2>Social status</h2>`+meter('Commoner → Prosperous',pct,`${Math.floor(pct*100)}% · points never promote you by themselves`)+
+ `<div class="card">${need.map(([l,c,n])=>`${c!==null&&c>=n?'✓':'○'} ${l}: ${c===null?'not available yet':`${Math.min(c,n)} / ${n}`}`).join('<br>')}</div><div class="card"><b>Progress Points: ${total()}</b><br><small>${CATS.map(c=>c+' '+(S.points[c]||0)).join(' · ')}</small></div>`}
+function skillsHTML(){return '<h2>Attributes</h2>'+ATTR.map((a,i)=>meter(`${a} · Lv ${S.attr[i]/5|0}`,S.attr[i]%5/5,`${S.attr[i]} points · ${5-S.attr[i]%5} to next level`)).join('')+
+ '<h2>Skills</h2>'+(Object.entries(S.skills).map(([k,m])=>meter(`${k} · Lv ${m/300|0}`,m%300/300,`${m/60} h practised · ${(300-m%300)/60} h to next level`)).join('')||'<div class="card">Finish an activity to start a skill.</div>')+
+ '<h2>Other paths</h2><div class="card">Career, adventurer rank, family standing and political standing: not available yet.</div>'}
 $('earth').innerHTML=`<div id="clock" class="card"></div><div id="vp"><canvas></canvas></div><small id="place">Drag, pinch or scroll the map. Tap a discovered place.</small><div id="life"></div>`;
 const PLACES=[[133,68,'Home village','Houses circle a pond.'],[77,71,'Small settlement','A ring of red roofs.'],[108,81,'Small settlement','A few houses near the fields.'],[99,73,'Fields','Golden crops.'],[210,62,'The World Tree','A vast tree in the Primeval Forest.']];
 const cv=$('vp').firstChild,cx=cv.getContext('2d'),mk=()=>Object.assign(document.createElement('canvas'),{width:296,height:148}),base=mk(),world=mk(),view={s:3,x:0,y:0},pts=new Map();let moved=0;
@@ -68,15 +87,15 @@ function world_(){const h=new Date().getHours(),night=h<6||h>=22,t=S.task,list=A
 function people(){
  $('index').innerHTML=`<h1>People</h1><p>Those you have met.</p>`+Object.keys(S.known).map(person).join('');
  $('groups').innerHTML=`<h1>Groups</h1><p>Your circles.</p><div class="cards">`+Object.entries(groups()).map(([g,l],i)=>`<button class="group" data-g="${g}"><span class="cover" style="background:${['#C9785D','#3E7C72','#6F9A55'][i]}">${g[0]}</span><b>${g}</b><small>${l.length} people</small></button>`).join('')+'</div>';
- $('profile').innerHTML=`<h1>${S.name}</h1><p>Human ${S.sex} · age ${age()}</p><div class="stats">${ATTR.map((a,i)=>UI.stat(S.attr[i],a)).join('')}</div><h2>Life story</h2>${S.log.slice(-12).reverse().map(l=>`<div class="card">${l}</div>`).join('')}<button class="btn secondary" id="reset">Start a new life</button>`}
+ $('profile').innerHTML=`<h1>${S.name}</h1><p>Human ${S.sex} · age ${age()}</p><div id="grow">${growth(years())}</div>${statusHTML()}${skillsHTML()}<h2>Life story</h2>${S.log.slice(-12).reverse().map(l=>`<div class="card">${l}</div>`).join('')}<button class="btn secondary" id="reset">Start a new life</button>`}
 const render=()=>{world_();people();clock()};
-function tick(){const now=Date.now(),t=S.task;let changed=false;clock();
- if(t&&now>=t.end){gainIt(t.gain);const met=relate(t.npc,t.aff||0);if(t.cells){reveal(t.cells);compose()}S.result=`${t.label} finished.${met}`;S.log.push(S.result);S.task=null;changed=true}
+function tick(){const now=Date.now(),t=S.task;let changed=false;clock();if($('grow'))$('grow').innerHTML=growth(years());if(S.lastAge!==age()){S.lastAge=age();changed=true}
+ if(t&&now>=t.end){gainIt(t.gain);if(t.label==='Read a book'||t.label==='Practise a skill'){const k=t.label==='Read a book'?'Reading':'Practice';S.skills[k]=(S.skills[k]||0)+(k==='Reading'?60:120);earn('Life deeds',2)}const met=relate(t.npc,t.aff||0);if(t.cells){reveal(t.cells);compose()}S.result=`${t.label} finished.${met}`;S.log.push(S.result);S.task=null;changed=true}
  if(now>=S.next){const pool=EVENTS.map((e,i)=>i).filter(i=>age()>=EVENTS[i][0]&&age()<=EVENTS[i][1]&&!S.pending.includes(i)&&now-(S.seen[i]||0)>864e5);if(pool.length&&S.pending.length<3){S.pending.push(pick(pool));changed=true}S.next=now+rnd(15,45)*MIN;save()}
  if(changed){save();render()}
  if(S.task&&$('left')){const s=Math.ceil((S.task.end-now)/1000);$('left').textContent=`Time left: ${s/3600|0}h ${s%3600/60|0}m ${s%60}s`}}
 $('earth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.e){const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`)}
+ if(b.dataset.e){const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);if(aff>0)earn(id==='bram'||id==='mira'?'Work':'Community',5);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`)}
  else if(b.dataset.a){const [label,min,gain,npc,aff,cells]=ACTS()[b.dataset.a];S.task={label,gain,npc,aff,cells,end:Date.now()+min*MIN};S.result=''}
  else if(b.id==='stop')S.task=null;else return;save();render();tick()});
 $('index').onclick=e=>{const b=e.target.closest('[data-n]');if(b)detail(b.dataset.n)};
