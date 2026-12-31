@@ -31,7 +31,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)newLife();upgrade();save();
 // growth rule per race. Placeholder values, not canon. msPerYear: real time for one year of age
 const RACES={Human:{msPerYear:864e5,stages:[[0,'Infant'],[3,'Child'],[12,'Teenager'],[18,'Adult'],[45,'Middle age'],[65,'Elder']]}},RULE=RACES.Human;
-const years=()=>S.age0+(Date.now()-S.anchor)/RULE.msPerYear,age=()=>years()|0,npcYears=id=>NPCS[id][2]+years(),npcAge=id=>npcYears(id)|0;
+let years=()=>S.age0+(Date.now()-S.anchor)/RULE.msPerYear,age=()=>years()|0;let npcYears=id=>NPCS[id][2]+years(),npcAge=id=>npcYears(id)|0;
 const stageOf=y=>RULE.stages.filter(x=>y>=x[0]).at(-1)[1];
 const dur=ms=>{const m=Math.ceil(ms/6e4);return m>=1440?`${m/1440|0}d ${m%1440/60|0}h`:`${m/60|0}h ${m%60}m`};
 const meter=(label,v,text)=>`<div class="card"><b>${label}</b><progress max="1" value="${v}"></progress><small>${text}</small></div>`;
@@ -71,10 +71,10 @@ cv.onpointercancel=e=>pts.delete(e.pointerId);
 function center(){view.s=4;view.x=cv.clientWidth/2-HOME[0]*4;view.y=cv.clientHeight/2-HOME[1]*4;draw()}
 const img=new Image();img.onload=()=>{const b=base.getContext('2d');b.drawImage(img,0,0,296,148);const d=b.getImageData(0,0,296,148);d.data.forEach((v,i)=>{if(i%4<3)d.data[i]=Math.min(255,Math.round(v/36)*36)});b.putImageData(d,0,0);compose();center()};img.src='map.jpg';
 // daily actions: label, minutes, gain, npc, affinity, explore cells
-const ACTS=()=>age()<5?[['Rest',30,{}],['Cuddle with family',30,{Personality:1},'mum',3],['Look around',60,{Intelligence:1}],['Outing with family',60,{},'dad',3,3]]
+let ACTS=()=>age()<5?[['Rest',30,{}],['Cuddle with family',30,{Personality:1},'mum',3],['Look around',60,{Intelligence:1}],['Outing with family',60,{},'dad',3,3]]
  :[['Rest',30,{}],['Read a book',60,{Intelligence:1}],['Practise a skill',120,{Physical:1}],['Chat with family',30,{Social:1},'mum',3],['Take a walk',60,{},null,0,2],['Explore further',120,{},null,0,6]];
 function reveal(n){for(;n>0;n--){const f=[];for(let i=0;i<GW*19;i++)if(!S.explored.includes(i)&&[i%GW?i-1:-1,i%GW<GW-1?i+1:-1,i-GW,i+GW].some(j=>S.explored.includes(j))){f.push(i)}if(!f.length)return;const d=i=>Math.hypot(i%GW*8-HOME[0],(i/GW|0)*8-HOME[1]);f.sort((a,b)=>d(a)-d(b));S.explored.push(pick(f.slice(0,8)))}}
-function relate(id,aff){if(!id)return '';let met='';if(!S.known[id]){S.known[id]={a:0,t:10};met=` You met ${NPCS[id][0]}.`}const k=S.known[id];k.a=Math.max(0,Math.min(100,k.a+aff));k.t=Math.max(0,Math.min(100,k.t+(aff>0?1:-3)));return met}
+function relate(id,aff){if(!id)return '';let met='';if(!S.known[id]){S.known[id]={a:Math.min(10,(S.renown||0)/50|0),t:10};met=` You met ${NPCS[id][0]}.`}const k=S.known[id];k.a=Math.max(0,Math.min(100,k.a+aff));k.t=Math.max(0,Math.min(100,k.t+(aff>0?1:-3)));return met}
 const gainIt=g=>{for(const a in g)S.attr[ATTR.indexOf(a)]+=g[a]};
 const doing=id=>{const h=new Date().getHours();return h<6||h>=22?'sleeping':id==='mum'?(h<12?'baking':'at home'):id==='dad'?(h<17?'working wood':'at home'):h<12?'busy with morning work':h<18?'out in the village':'having supper'};
 const seasonName=m=>['Winter','Spring','Summer','Autumn'][(m+1)%12/3|0];
@@ -90,16 +90,16 @@ function people(){
  $('profile').innerHTML=`<h1>${S.name}</h1><p>Human ${S.sex} · age ${age()}</p><div id="grow">${growth(years())}</div>${statusHTML()}${skillsHTML()}<h2>Life story</h2>${S.log.slice(-12).reverse().map(l=>`<div class="card">${l}</div>`).join('')}<button class="btn secondary" id="reset">Start a new life</button>`}
 const render=()=>{world_();people();clock()};
 function tick(){const now=Date.now(),t=S.task;let changed=false;clock();if($('grow'))$('grow').innerHTML=growth(years());if(S.lastAge!==age()){S.lastAge=age();changed=true}
- if(t&&now>=t.end){gainIt(t.gain);if(t.label==='Read a book'||t.label==='Practise a skill'){const k=t.label==='Read a book'?'Reading':'Practice';S.skills[k]=(S.skills[k]||0)+(k==='Reading'?60:120);earn('Life deeds',2)}const met=relate(t.npc,t.aff||0);if(t.cells){reveal(t.cells);compose()}S.result=`${t.label} finished.${met}`;S.log.push(S.result);S.task=null;changed=true}
- if(now>=S.next){const pool=EVENTS.map((e,i)=>i).filter(i=>age()>=EVENTS[i][0]&&age()<=EVENTS[i][1]&&!S.pending.includes(i)&&now-(S.seen[i]||0)>864e5);if(pool.length&&S.pending.length<3){S.pending.push(pick(pool));changed=true}S.next=now+rnd(15,45)*MIN;save()}
+ if(t&&now>=t.end){gainIt(t.gain);if(t.trait)S.traits[t.trait]=(S.traits[t.trait]||0)+1;if(t.cat)earn(t.cat,5);if(t.label==='Read a book'||t.label==='Practise a skill'){const k=t.label==='Read a book'?'Reading':'Practice';S.skills[k]=(S.skills[k]||0)+(k==='Reading'?60:120);earn('Life deeds',2)}const met=relate(t.npc,t.aff||0);if(t.cells){reveal(t.cells);compose()}S.result=`${t.label} finished.${met}`;S.log.push(S.result);S.task=null;changed=true}
+ if(!S.dead&&now>=S.next){const pool=EVENTS.map((e,i)=>i).filter(i=>age()>=EVENTS[i][0]&&age()<=EVENTS[i][1]&&!S.pending.includes(i)&&EVENTS[i][4].every(c=>!c[3]||alive(c[3]))&&now-(S.seen[i]||0)>864e5);if(pool.length&&S.pending.length<3){S.pending.push(pick(pool));changed=true}S.next=now+rnd(15,45)*MIN;save()}
  if(changed){save();render()}
  if(S.task&&$('left')){const s=Math.ceil((S.task.end-now)/1000);$('left').textContent=`Time left: ${s/3600|0}h ${s%3600/60|0}m ${s%60}s`}}
 $('earth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.e){const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);if(aff>0)earn(id==='bram'||id==='mira'?'Work':'Community',5);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`)}
- else if(b.dataset.a){const [label,min,gain,npc,aff,cells]=ACTS()[b.dataset.a];S.task={label,gain,npc,aff,cells,end:Date.now()+min*MIN};S.result=''}
+ else if(b.dataset.a){const [label,min,gain,npc,aff,cells,trait,cat]=ACTS()[b.dataset.a];S.task={label,gain,npc,aff,cells,trait,cat,end:Date.now()+min*MIN};S.result=''}
  else if(b.id==='stop')S.task=null;else return;save();render();tick()});
 $('index').onclick=e=>{const b=e.target.closest('[data-n]');if(b)detail(b.dataset.n)};
 $('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,s=openSheet(g,groups()[g].map(person).join('')||'<p>Nobody yet.</p>');s.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>detail(x.dataset.n))};
-$('profile').onclick=e=>{if(!e.target.closest('#reset'))return;const s=openSheet('New life?','<p>This erases the current life and explored map.</p><button class="btn" id="yes">Start again</button>');s.querySelector('#yes').onclick=()=>{newLife();upgrade();save();render();compose();center();s.querySelector('.close').click()}};
+$('profile').onclick=e=>{if(!e.target.closest('#reset'))return;const s=openSheet('New life?','<p>This erases the current life and explored map.</p><button class="btn" id="yes">Start again</button>');s.querySelector('#yes').onclick=()=>{newLife();upgrade();setup();save();render();compose();center();s.querySelector('.close').click()}};
 render();tick();setInterval(tick,1000);addEventListener('resize',draw);
 document.querySelector('[data-p=earth]').addEventListener('click',()=>setTimeout(draw,50));
