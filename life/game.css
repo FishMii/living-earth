@@ -6,3 +6,7 @@
 #life .btn{min-height:44px;margin:0 0 8px}#life .card .btn{margin-top:4px}
 textarea{width:100%;box-sizing:border-box;min-height:80px;font:16px var(--font-body);border:1px solid var(--color-sage);border-radius:var(--radius-md);padding:10px}
 progress{display:block;width:100%;height:10px;margin:8px 0;accent-color:var(--color-forest)}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs .btn{min-height:42px;margin:0}
+.game{display:block;width:100%;text-align:left;border:0;font:inherit;color:inherit}.game:disabled{opacity:.6}
+.big{font-size:34px;text-align:center;margin:20px 0}.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pad button,.target{font-size:28px;min-height:64px;border:0;border-radius:16px;background:var(--color-light-sand)}
+.target{width:100%;min-height:200px}.target.go{background:var(--color-forest);color:#fff}
