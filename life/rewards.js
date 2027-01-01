@@ -1,7 +1,7 @@
 // Daily action rewards. Skills use the existing practice-minute scale (300 per level).
 const ACTION_REWARDS={
  'Cry for attention':['Social','Language','Content'],
- 'Smile':['Social',null,'Content'],
+ 'Smile':['Social','Language','Content'],
  'Watch the room':['Intelligence','Observation','Calm'],
  'Reach for something':['Physical','Physical Training','Content'],
  'Listen to a voice':['Intelligence','Language','Calm'],
@@ -26,23 +26,31 @@ const ACTION_REWARDS={
  'Walk the land':['Physical','Observation','Calm'],
  'Tell family stories':['Social','Memory','Content'],
  'Reflect on your life':['Personality','Memory','Calm'],
- 'Rest in the sun':[null,null,'Calm'],
+ 'Rest in the sun':[null,'Observation','Calm'],
  'Sit with old friends':['Social','Language','Content'],
  // Legacy in-flight tasks from older releases.
- 'Rest':[null,null,'Calm'],'Cuddle with family':['Personality',null,'Content'],
+ 'Rest':[null,'Observation','Calm'],'Cuddle with family':['Personality','Language','Content'],
  'Look around':['Intelligence','Observation','Calm'],'Outing with family':['Social','Observation','Content'],
  'Read a book':['Intelligence','Reading','Calm'],'Practise a skill':['Physical','Practice','Content'],
  'Chat with family':['Social','Language','Content'],'Take a walk':['Physical','Physical Training','Calm']
 };
+// Integer XP, fractional attribute points (the existing 5-point level scale is unchanged).
+// The first three daily repetitions retain 100/50/25%; later ones give a small 5% tail.
+const rewardRound=n=>Math.round(n*1000)/1000;
 function rewardPlan(label,gain,minutes,fraction,count){
  const [attribute,skill,mood]=ACTION_REWARDS[label]||[null,null,'Calm'];
- const factor=count===0?1:count===1?.5:count===2?.25:0;
- const attrs={...gain};if(attribute&&!attrs[attribute])attrs[attribute]=1;
- for(const k of Object.keys(attrs)){attrs[k]=Math.floor(attrs[k]*fraction*factor);if(!attrs[k])delete attrs[k]}
- return {attrs,skill,xp:skill?Math.floor(minutes*fraction*factor):0,mood:fraction>=.25?mood:null};
+ const factor=count===0?1:count===1?.5:count===2?.25:.05;
+ if(fraction<.25)return {attrs:{},skill,xp:0,mood:null};
+ const weights={...gain};if(attribute&&!weights[attribute])weights[attribute]=1;
+ const scale=Math.min(1.5,minutes/60),attrs={};
+ for(const k of Object.keys(weights)){const value=rewardRound(weights[k]*scale*fraction*factor);if(value>0)attrs[k]=value}
+ // At full completion, even heavily repeated actions earn a tiny amount of real skill XP.
+ const xp=skill?Math.max(fraction===1?1:0,Math.floor(minutes*fraction*factor)):0;
+ return {attrs,skill,xp,mood};
 }
 function rewardState(){S.actionHistory??=[];S.actionCounts??={};S.npcActionDay??={}}
-function actionDuration(t){return t.duration||BY_STAGE.flat().find(a=>a[0]===t.label)?.[1]*MIN||({'Rest':30,'Cuddle with family':30,'Look around':60,'Outing with family':60,'Read a book':60,'Practise a skill':120,'Chat with family':30,'Take a walk':60}[t.label]||120)*MIN}
+const LEGACY_ACTION_MINUTES={"Cry for attention": 10, "Smile": 10, "Watch the room": 20, "Reach for something": 15, "Listen to a voice": 20, "Play": 60, "Practise words": 60, "Help at home": 30, "Explore nearby": 60, "Follow an interest": 60, "Study": 120, "Train your body": 90, "Spend time with friends": 60, "Try a trade": 120, "Explore further": 120, "Village work": 120, "Serve the community": 120, "Visit friends": 60, "Time with family": 60, "Travel and explore": 180, "Manage family matters": 90, "Teach the young": 90, "Advise neighbours": 60, "Walk the land": 90, "Tell family stories": 45, "Reflect on your life": 30, "Rest in the sun": 30, "Sit with old friends": 60, "Rest": 30, "Cuddle with family": 30, "Look around": 60, "Outing with family": 60, "Read a book": 60, "Practise a skill": 120, "Chat with family": 30, "Take a walk": 60};
+function actionDuration(t){return t.duration>0?t.duration:Number.isFinite(t.start)&&t.end>t.start?t.end-t.start:(LEGACY_ACTION_MINUTES[t.label]||120)*MIN}
 function settleAction(stopped){
  const t=S.task;if(!t||S.dead)return false;
  const now=Date.now(),duration=actionDuration(t),start=t.start??t.end-duration;
@@ -58,7 +66,7 @@ function settleAction(stopped){
    if(t.trait&&fraction===1&&count===0)S.traits[t.trait]=(S.traits[t.trait]||0)+1;
    if(t.cat&&fraction===1&&count<2){earn(t.cat,5);record.points=5;record.category=t.cat} else if(['Read a book','Practise a skill'].includes(t.label)&&fraction===1&&count<2){earn('Life deeds',2);record.points=2;record.category='Life deeds'}
    if(t.npc&&alive(t.npc)){const id=R(t.npc),before=S.known[id]||{a:0,t:0},a=before.a,b=before.t;
-    const aff=Math.floor((t.aff||0)*fraction*(count<3?1:.5));if(aff){relate(t.npc,aff);record.person=NPCS[id][0];record.aff=S.known[id].a-a;record.trust=S.known[id].t-b}}
+    const aff=Math.floor((t.aff||0)*fraction*(count===0?1:count===1?.5:count===2?.25:.05));if(aff){relate(t.npc,aff);record.person=NPCS[id][0];record.aff=S.known[id].a-a;record.trust=S.known[id].t-b}}
    if(t.cells&&fraction===1){reveal(t.cells);record.cells=t.cells}
   }else{record.attrs={};record.xp=0;record.mood=null}
   S.actionHistory.push(record);S.task=null;S.result='';S.log.push(t.label+(fraction===1?' finished.':' stopped.'));
@@ -84,7 +92,7 @@ function npcRewards(){rewardState();const day=Math.floor(Date.now()/864e5);let c
   if(S.npcActionDay[p.id]>=day)continue;
   const stage=RULE.stages.filter(x=>pAge(p)>=x[0]).length-1;if(stage<0)continue;
   const a=pick(BY_STAGE[stage]),r=rewardPlan(a[0],a[2],a[1],1,0);
-  for(const [k,v] of Object.entries(r.attrs))p.attr[ATTR.indexOf(k)]+=v;
+  for(const [k,v] of Object.entries(r.attrs))p.attr[ATTR.indexOf(k)]=rewardRound(p.attr[ATTR.indexOf(k)]+v);
   p.skills??={};if(r.xp)p.skills[r.skill]=(p.skills[r.skill]||0)+r.xp;
   p.mood=r.mood;p.log.push(a[0]+' finished.');S.npcActionDay[p.id]=day;changed=true;
  }if(changed)save();

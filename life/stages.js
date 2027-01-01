@@ -11,12 +11,12 @@ let alive=id=>NPCS[id][2]+worldYears()<S.npcDie[id];
 const NOTE=['Siblings and illness: not built yet.','School and talent discovery: not built yet.','Career training and adventurer guild: not built yet.','Marriage, business, military and politics: not built yet.','Heirs and inheritance planning: not built yet.','Health decline and wills: not built yet.'];
 // label, minutes, gain, npc, affinity, map cells, temperament
 const BY_STAGE=[
- [['Cry for attention',10,{},'mum',2,0,'Expressive'],['Smile',10,{Social:1},'dad',2,0,'Affectionate'],['Watch the room',20,{Intelligence:1},null,0,0,'Observant'],['Reach for something',15,{Physical:1},null,0,0,'Bold'],['Listen to a voice',20,{},'gran',2,0,'Calm']],
- [['Play',60,{Physical:1},'nia',3,0,'Playful'],['Practise words',60,{Intelligence:1}],['Help at home',30,{Personality:1},'mum',2],['Explore nearby',60,{},null,0,2,'Curious'],['Follow an interest',60,{Intelligence:1},'gran',2,0,'Curious']],
- [['Study',120,{Intelligence:1}],['Train your body',90,{Physical:1,Combat:1}],['Spend time with friends',60,{Social:1},'tom',3],['Try a trade',120,{Leadership:1},'bram',3],['Explore further',120,{},null,0,5]],
- [['Village work',120,{Physical:1},'bram',2,0,null,'Work'],['Serve the community',120,{Leadership:1},'hale',2,0,null,'Community'],['Visit friends',60,{Social:1},'nia',3],['Time with family',60,{Personality:1},'mum',3],['Travel and explore',180,{},null,0,8]],
- [['Manage family matters',90,{Leadership:1},'dad',2,0,null,'Community'],['Teach the young',90,{Intelligence:1},'finn',3,0,null,'Community'],['Advise neighbours',60,{Social:1},'ivy',3,0,null,'Community'],['Walk the land',90,{},null,0,3]],
- [['Tell family stories',45,{Social:1},'finn',3,0,null,'Life deeds'],['Reflect on your life',30,{Personality:1}],['Rest in the sun',30,{}],['Sit with old friends',60,{},'nia',3]]];
+ [['Cry for attention',5,{},'mum',2,0,'Expressive'],['Smile',5,{Social:1},'dad',2,0,'Affectionate'],['Watch the room',15,{Intelligence:1},null,0,0,'Observant'],['Reach for something',5,{Physical:1},null,0,0,'Bold'],['Listen to a voice',10,{},'gran',2,0,'Calm']],
+ [['Play',20,{Physical:1},'nia',3,0,'Playful'],['Practise words',30,{Intelligence:1}],['Help at home',20,{Personality:1},'mum',2],['Explore nearby',30,{},null,0,2,'Curious'],['Follow an interest',30,{Intelligence:1},'gran',2,0,'Curious']],
+ [['Study',45,{Intelligence:1}],['Train your body',60,{Physical:1,Combat:1}],['Spend time with friends',20,{Social:1},'tom',3],['Try a trade',60,{Leadership:1},'bram',3],['Explore further',60,{},null,0,5]],
+ [['Village work',90,{Physical:1},'bram',2,0,null,'Work'],['Serve the community',60,{Leadership:1},'hale',2,0,null,'Community'],['Visit friends',20,{Social:1},'nia',3],['Time with family',20,{Personality:1},'mum',3],['Travel and explore',120,{},null,0,8]],
+ [['Manage family matters',30,{Leadership:1},'dad',2,0,null,'Community'],['Teach the young',45,{Intelligence:1},'finn',3,0,null,'Community'],['Advise neighbours',20,{Social:1},'ivy',3,0,null,'Community'],['Walk the land',30,{},null,0,3]],
+ [['Tell family stories',20,{Social:1},'finn',3,0,null,'Life deeds'],['Reflect on your life',15,{Personality:1}],['Rest in the sun',15,{}],['Sit with old friends',20,{},'nia',3]]];
 ACTS=()=>BY_STAGE[SI()].filter(a=>!a[3]||alive(a[3]));
 const ev=(lo,hi,title,text,...c)=>EVENTS.push([lo,hi,title,text,c.map(([l,g,n,a,r])=>[l,0,g,n,a,r])]);
 ev(0,2,'A loud noise','Something clatters nearby.',['Cry',{},'mum',4,'You are picked up and held.'],['Stare',{Intelligence:1},'dad',3,'You find where it came from.']);
