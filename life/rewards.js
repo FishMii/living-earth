@@ -65,7 +65,7 @@ function settleAction(stopped){
   // Task removal and all rewards are committed in one storage write.
   localStorage.setItem(KEY,JSON.stringify(S));
  }catch(e){S=JSON.parse(snapshot);S.result='Could not save action rewards. Please free storage and try again.';return false}
- if(record.cells)compose();return true;
+ if(record.cells)compose();if(typeof actionFeedback==='function')actionFeedback(record.label,t.npc,'reward',record);return true;
 }
 const rewardHTML=r=>{const lines=Object.entries(r.attrs).map(([k,v])=>`${k} +${v}`);
  if(r.xp)lines.push(`${r.skill} +${r.xp} XP`);

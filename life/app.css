@@ -24,3 +24,7 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #earth .earth-bottom p{margin:var(--space-2) 0 0;font-size:var(--text-caption)}
 
 :lang(zh-CN) body,:lang(zh-CN) button,:lang(zh-CN) select,:lang(zh-CN) textarea{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif} .btn,.card,small{overflow-wrap:anywhere}
+
+.av-settings{display:grid;gap:12px}.av-settings label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}.av-settings input[type=range]{width:42%;min-width:60px;accent-color:#66845a}.av-settings input[type=checkbox]{width:22px;height:22px;accent-color:#66845a}
+.action-feedback{position:fixed;z-index:100;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:min(220px,calc(100vw - 24px));padding:10px 12px;background:#f4f3e9;color:#354c38;border:1px solid #c9d4bc;border-radius:14px;box-shadow:0 4px 18px #354c3826;pointer-events:none;display:grid;gap:5px;overflow-wrap:anywhere}
+.action-feedback small{line-height:1.35}.action-preview{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;display:block}

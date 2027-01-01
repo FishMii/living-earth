@@ -24,13 +24,13 @@ function detail(id){const n=NPCS[id],k=S.known[id],s=openSheet(n[0],bar('Role',n
  const t=s.querySelector('textarea');t.value=S.notes[id]||'';t.oninput=()=>{S.notes[id]=t.value;save()}}
 const groups=()=>({Family:Object.keys(S.known).filter(i=>NPCS[i][3]),Friends:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a>=20),Acquaintances:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a<20)});
 const KEY='le-life1',MIN=6e4,YEAR=365.25*864e5,HOME=[133,68],GW=37;let S;
-function newLife(){S={name:pick(['Ari','Robin','Sol','Wren','Kai']),sex:pick(['Girl','Boy']),birth:Date.now(),attr:ATTR.map(()=>rnd(1,5)),known:{mum:{a:50,t:60},dad:{a:45,t:55},gran:{a:40,t:50}},notes:{},log:['Born in a village on the grassland.']}}
+function newLife(){S={freshFamily:true,name:pick(['Ari','Robin','Sol','Wren','Kai']),sex:pick(['Girl','Boy']),birth:Date.now(),attr:ATTR.map(()=>rnd(1,5)),known:{mum:{a:50,t:60},dad:{a:45,t:55},gran:{a:40,t:50}},notes:{},log:['Born in a village on the grassland.']}}
 function upgrade(){S.birth??=Date.now()-(S.months||0)*YEAR/12;S.pending??=[];S.seen??={};S.next??=Date.now()+2*MIN;S.task??=null;S.mood??='Calm';S.points??={};S.skills??={};if(S.anchor===undefined){S.age0=(Date.now()-S.birth)/YEAR;S.anchor=Date.now()}
  if(!S.explored){S.explored=[];for(let y=0;y<19;y++)for(let x=0;x<GW;x++)if(Math.hypot(x*8+4-HOME[0],y*8+4-HOME[1])<22)S.explored.push(y*GW+x)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)newLife();upgrade();save();
-for(const p of Object.values(S.people||{}))if(p.id!==S.me)NPCS[p.id]=[p.name,'Villager',-p.born,0,p.trait];
+for(const p of Object.values(S.people||{}))if(p.id!==S.me)NPCS[p.id]=[p.name,p.job||'Villager',-p.born,0,p.trait];
 // growth rule per race. Placeholder values, not canon. msPerYear: real time for one year of age
 const RACES={Human:{msPerYear:864e5,stages:[[0,'Infant'],[3,'Child'],[12,'Teenager'],[18,'Adult'],[45,'Middle age'],[65,'Elder']]}},RULE=RACES.Human;
 let years=()=>S.age0+(Date.now()-S.anchor)/RULE.msPerYear,age=()=>years()|0;let npcYears=id=>NPCS[id][2]+years(),npcAge=id=>npcYears(id)|0;
@@ -78,7 +78,7 @@ let ACTS=()=>age()<5?[['Rest',30,{}],['Cuddle with family',30,{Personality:1},'m
 function reveal(n){for(;n>0;n--){const f=[];for(let i=0;i<GW*19;i++)if(!S.explored.includes(i)&&[i%GW?i-1:-1,i%GW<GW-1?i+1:-1,i-GW,i+GW].some(j=>S.explored.includes(j))){f.push(i)}if(!f.length)return;const d=i=>Math.hypot(i%GW*8-HOME[0],(i/GW|0)*8-HOME[1]);f.sort((a,b)=>d(a)-d(b));S.explored.push(pick(f.slice(0,8)))}}
 function relate(id,aff){if(!id)return '';let met='';if(!S.known[id]){S.known[id]={a:Math.min(10,(S.renown||0)/50|0),t:10};met=` You met ${NPCS[id][0]}.`}const k=S.known[id];k.a=Math.max(0,Math.min(100,k.a+aff));k.t=Math.max(0,Math.min(100,k.t+(aff>0?1:-3)));return met}
 const gainIt=g=>{for(const a in g)S.attr[ATTR.indexOf(a)]+=g[a]};
-const doing=id=>{const h=new Date().getHours();return h<6||h>=22?'sleeping':id==='mum'?(h<12?'baking':'at home'):id==='dad'?(h<17?'working wood':'at home'):h<12?'busy with morning work':h<18?'out in the village':'having supper'};
+const doing=id=>{const h=new Date().getHours(),p=S.people?.[R(id)],job=p?.job||NPCS[R(id)]?.[1]||'';return p?.dead?'Has passed away':h<6||h>=22?'sleeping':job.includes('Baker')&&h<12?'baking':job.includes('Carpenter')&&h<17?'working wood':h<12?'busy with morning work':h<18?'out in the village':'at home'};
 const seasonName=m=>['Winter','Spring','Summer','Autumn'][(m+1)%12/3|0];
 function clock(){const d=new Date();$('clock').innerHTML=`<b>${d.toLocaleDateString(document.documentElement.lang==='zh-CN'?'zh-CN':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><br><span>${d.toLocaleTimeString(document.documentElement.lang==='zh-CN'?'zh-CN':'en-GB')}</span> · ${seasonName(d.getMonth())}<br><small>${S.name} · Human ${S.sex} · age ${age()}</small>`}
 function world_(){const h=new Date().getHours(),night=h<6||h>=22,t=S.task,list=ACTS();
@@ -97,8 +97,8 @@ function tick(){const now=Date.now(),t=S.task;let changed=false;clock();if($('gr
  if(changed){save();render()}
  if(S.task&&$('left')){const s=Math.ceil((S.task.end-now)/1000);$('left').textContent=`Time left: ${s/3600|0}h ${s%3600/60|0}m ${s%60}s`}}
 $('earth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.e){const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);if(aff>0)earn(id==='bram'||id==='mira'?'Work':'Community',5);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`)}
- else if(b.dataset.a){const [label,min,gain,npc,aff,cells,trait,cat]=ACTS()[b.dataset.a];if(S.dead||S.task)return;S.task={label,gain,npc,aff,cells,trait,cat,start:Date.now(),duration:min*MIN,end:Date.now()+min*MIN};S.result=''}
+ if(b.dataset.e){if(S.dead||!S.pending.includes(+b.dataset.e))return;const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);if(aff>0)earn(id==='bram'||id==='mira'?'Work':'Community',5);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`);if(typeof actionFeedback==='function')actionFeedback(label,id,'event',{place:typeof eventPlace==='function'?eventPlace(ev):null})}
+ else if(b.dataset.a){const [label,min,gain,npc,aff,cells,trait,cat]=ACTS()[b.dataset.a];if(S.dead||S.task)return;S.task={label,gain,npc,aff,cells,trait,cat,start:Date.now(),duration:min*MIN,end:Date.now()+min*MIN};S.result='';if(typeof actionFeedback==='function')actionFeedback(label,npc,'start')}
  else if(b.id==='stop'){settleAction(true);}else return;save();render();tick()});
 $('index').onclick=e=>{const b=e.target.closest('[data-n]');if(b)detail(b.dataset.n)};
 $('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,s=openSheet(g,groups()[g].map(person).join('')||'<p>Nobody yet.</p>');s.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>detail(x.dataset.n))};
