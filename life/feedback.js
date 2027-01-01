@@ -4,7 +4,7 @@ const AV_KEY='le-av-settings-v1';
 let av={effects:true,music:false,volume:.70,effectsVolume:1,musicVolume:.7,animation:!matchMedia('(prefers-reduced-motion: reduce)').matches};
 try{const saved=JSON.parse(localStorage.getItem(AV_KEY)||'null');if(saved)av={...av,...saved}}catch(e){}
 av.volume=Number.isFinite(+av.volume)?Math.max(0,Math.min(1,+av.volume)):.70;av.effectsVolume=Number.isFinite(+av.effectsVolume)?Math.max(0,Math.min(1,+av.effectsVolume)):1;av.musicVolume=Number.isFinite(+av.musicVolume)?Math.max(0,Math.min(1,+av.musicVolume)):.7;
-function animationEnabled(){return !!av.animation}
+function animationEnabled(){return !!av.animation&&!matchMedia('(prefers-reduced-motion: reduce)').matches}
 const MOTION_GROUPS={
  cry:['Cry for attention','Cry'],
  stretch:['Stretch'],clap:['Clap'],laugh:['Laugh'],wave:['Wave'],hello:['Say Hello'],pickup:['Pick Up'],touch:['Touch'],pet:['Pet'],

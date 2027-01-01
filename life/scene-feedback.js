@@ -227,16 +227,16 @@ settleAction=stopped=>{
 function refreshCurrentScene(){
  const host=$('scene');if(!host)return;
  const [room,who]=current(),active=sceneAction(),r=envRoom(room);
- const key=JSON.stringify([room,who,active?.phase,active?.kind,active?.target,active?.group,active?.related?scenePresent(active.related,room):false,active?.start,active?.label,S.task?.label,S.dead,weather(),new Date().getHours(),language,S.body]);
+ const key=JSON.stringify([room,who,active?.phase,active?.kind,active?.target,active?.group,active?.related?scenePresent(active.related,room):false,active?.start,active?.label,S.task?.label,S.dead,weather(),new Date().getHours(),language,S.body,S.mood,who.map(id=>[id,ageOf(id),ambientActorState(id,true)?.kind]),animationEnabled()]);
  if(host.dataset.sceneKey===key&&host.querySelector('canvas'))return;
  host.dataset.sceneKey=key;
  if(!host.querySelector('[data-main-scene]')){
-  host.innerHTML='<h2>Current Scene</h2><canvas data-main-scene class="scene" width="96" height="56" role="img" aria-label="Current Scene"></canvas><small data-scene-caption></small><p data-scene-result hidden></p>';
+  host.innerHTML='<h2>Current Scene</h2><canvas data-main-scene class="scene" width="160" height="96" role="img" aria-label="Current Scene"></canvas><small data-scene-caption></small><p data-scene-result hidden></p>';
  }
  const c=host.querySelector('canvas'),cap=host.querySelector('[data-scene-caption]'),result=host.querySelector('[data-scene-result]');
  c.dataset.place=room;c.dataset.who=who.join(',');c.dataset.action=active?.kind||'idle';c.dataset.phase=active?.phase||'ambient';c.dataset.target=active?.target||'';
  cap.textContent=[r?.name||room,weather(),active?.phase==='event'?`Event: ${active.title} · ${active.label}`:active?.label||S.task?.label||'Daily life'].join(' · ');
- result.hidden=active?.phase!=='event';result.textContent=result.hidden?'':(active.result||'')+(active.related&&!active.target?' · '+(scenePresent(active.related,room)?'The other person is not participating; showing your reaction.':'The other person is not here; showing your reaction.'):'');
+ result.hidden=active?.phase!=='event';result.textContent=result.hidden?'':(active.result||'')+(active.related&&!active.target?' · '+(scenePresent(active.related,room)?'The other person is not participating; showing your reaction.':'The other person is not here; showing your reaction.'):'');return true
 }
 sceneNow=()=>{if(!$('scene'))$('vp').insertAdjacentHTML('beforebegin','<div id="scene"></div>');refreshCurrentScene()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentScene();paint()}});

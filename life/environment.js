@@ -419,7 +419,7 @@ function environmentActionRoomName(){return envRoom(environmentCurrentRoom())?.n
 const baseCurrent=current;
 current=()=>{const [_,who]=baseCurrent();return [environmentCurrentRoom(),who]};
 const baseSceneAction=sceneAction;
-sceneAction=()=>S.task?.type==='move'?{kind:'walk',actor:S.me,target:null,phase:'ongoing',start:S.task.segmentStart}:baseSceneAction();
+sceneAction=()=>S.task?.type==='move'?{kind:'walk',actor:S.me,target:null,phase:'ongoing',start:S.task.segmentStart,end:S.task.end,label:S.task.label}:baseSceneAction();
 const baseDraw=draw_;
 draw_=(c,place,who,tick,feedback=null)=>{
  const room=envRoom(place);if(!room)return baseDraw(c,place,who,tick,feedback);

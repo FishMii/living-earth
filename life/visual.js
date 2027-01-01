@@ -55,7 +55,7 @@ const canParent=()=>['mum','dad'].map(R).filter(i=>S.people?.[i]&&!S.people[i].d
 function sceneAction(){
  const t=S.task;if(!t||S.dead||Date.now()>=t.end||typeof motionFor!=='function')return null;
  const id=R(t.npc),target=id&&id!==S.me&&S.people?.[id]&&!S.people[id].dead?id:null;
- return {kind:motionFor(t.label),actor:S.me,target,phase:'ongoing',start:t.start??t.end-(typeof actionDuration==='function'?actionDuration(t):60*MIN)}
+ return {kind:motionFor(t.label),actor:S.me,target,phase:'ongoing',start:t.start??t.end-(typeof actionDuration==='function'?actionDuration(t):60*MIN),end:t.end,label:t.label}
 }
 function current(){
  const h=new Date().getHours(),t=S.dead?null:S.task,place=t?PLACE[t.label]||'home':S.dead?'field':(h>=12&&h<18&&age()>=3?'village':'home');
@@ -67,7 +67,10 @@ function current(){
 }
 function eventPlace(e){const t=(e[2]+' '+e[3]).toLowerCase();return /lesson|letters/.test(t)?'school':/market|cart/.test(t)?'market':/harvest|field|drill/.test(t)?'field':/bird|tree/.test(t)?'forest':/race|game|neighbour|roof|gathering/.test(t)?'village':'home'}
 const canvas=(place,who,cls='scene')=>`<canvas class="${cls}" width="96" height="56" data-place="${place}" data-who="${who.join(',')}" role="img" aria-label="${place} scene"></canvas>`;
-let frame=0;const paint=()=>{frame++;document.querySelectorAll('canvas[data-place]').forEach(c=>draw_(c,c.dataset.place,c.dataset.who.split(',').filter(i=>S.people?.[i]),typeof animationEnabled==='function'&&!animationEnabled()?0:frame))};
+let frame=0;const paint=(force=true)=>{frame++;document.querySelectorAll('canvas[data-place]').forEach(c=>{
+ if(!force){const page=c.closest('.page');if(page&&!page.classList.contains('on'))return;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width===0)return}
+ draw_(c,c.dataset.place,c.dataset.who.split(',').filter(i=>S.people?.[i]),typeof animationEnabled==='function'&&!animationEnabled()?0:frame)
+})};
 function sceneNow(){if(!$('scene'))$('vp').insertAdjacentHTML('beforebegin','<div id="scene"></div>');const [place,who]=current();
  $('scene').innerHTML='<h2>Current Scene</h2>'+canvas(place,who)+`<small>${place[0].toUpperCase()+place.slice(1)} · ${weather()} · ${S.task?S.task.label:'Daily life'}</small>`}
 const world0_=world_;world_=()=>{world0_();sceneNow();
@@ -77,9 +80,14 @@ const person0=person;person=id=>person0(id).replace(/<span class="avatar".*?<\/s
 const people0=people;people=()=>{people0();document.querySelectorAll('#index .node').forEach(n=>n.insertAdjacentHTML('afterbegin',pic(n.dataset.n)));$('profile').insertAdjacentHTML('afterbegin',pic(S.me,'face big-face'))};
 const detail0=detail;detail=id=>{detail0(id);document.querySelector('body>div:last-child .sheet .body')?.insertAdjacentHTML('afterbegin',pic(id,'face big-face'))};
 const marry0=marry;marry=(a,b)=>{marry0(a,b);if((a===S.me||b===S.me)&&!S.dead){openSheet('A wedding',canvas('village',[a,b])+`<p>${S.people[a].name} married ${S.people[b].name}.</p>`);paint();if(typeof actionFeedback==='function')actionFeedback('A wedding',a===S.me?b:a,'wedding')}};
-setInterval(()=>{if(!document.hidden){
- if(typeof refreshCurrentScene==='function')refreshCurrentScene();
- else if($('scene')&&$('scene').dataset.k!==current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours()){$('scene').dataset.k=current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours();sceneNow()}
- paint()
-}},160);
+let visualLastFrame=0,visualLastRoster=0;
+function visualFrame(ts){
+ requestAnimationFrame(visualFrame);if(document.hidden)return;
+ if(ts-visualLastRoster>=160){visualLastRoster=ts;
+  if(typeof refreshCurrentScene==='function'){if(refreshCurrentScene())paint()}
+  else if($('scene')&&$('scene').dataset.k!==current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours()){$('scene').dataset.k=current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours();sceneNow();paint()}
+ }
+ if(ts-visualLastFrame>=32&&(typeof animationEnabled!=='function'||animationEnabled())){visualLastFrame=ts;paint(false)}
+}
+requestAnimationFrame(visualFrame);
 render();

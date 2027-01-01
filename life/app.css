@@ -68,3 +68,7 @@ nav button svg{width:19px;height:19px;flex:none}
 #scene [data-scene-result]{margin:6px 0 0;padding:8px 10px;border-left:2px solid #8ca58b;background:#8ca58b14;font-size:13px;line-height:1.5}
 #scene [data-scene-result][hidden]{display:none}
 #scene [data-scene-caption]{display:block;line-height:1.5}
+
+/* Main scene uses a logical 160x96 pixel grid; JS fits an integer device-pixel scale. */
+#scene canvas[data-main-scene]{display:block;max-width:100%;height:auto;aspect-ratio:160/96;image-rendering:crisp-edges;image-rendering:pixelated;margin:0 auto 8px;border-radius:10px;background:#cdbb9d}
+@media(prefers-reduced-motion:reduce){#earth.page{scroll-behavior:auto}}
