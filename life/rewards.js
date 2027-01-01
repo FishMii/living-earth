@@ -32,7 +32,14 @@ const ACTION_REWARDS={
  'Rest':[null,'Observation','Calm'],'Cuddle with family':['Personality','Language','Content'],
  'Look around':['Intelligence','Observation','Calm'],'Outing with family':['Social','Observation','Content'],
  'Read a book':['Intelligence','Reading','Calm'],'Practise a skill':['Physical','Practice','Content'],
- 'Chat with family':['Social','Language','Content'],'Take a walk':['Physical','Physical Training','Calm']
+ 'Chat with family':['Social','Language','Content'],'Take a walk':['Physical','Physical Training','Calm'],
+ 'Wave':['Social','Language','Content'],'Look Around':['Intelligence','Observation','Calm'],
+ 'Stretch':['Physical','Physical Training','Content'],'Clap':['Physical','Physical Training','Content'],
+ 'Laugh':['Personality','Language','Content'],'Say Hello':['Social','Language','Content'],
+ 'Pick Up':['Physical','Crafting','Content'],'Touch':['Intelligence','Observation','Calm'],
+ 'Pet':['Social','Language','Content'],'Prepare a meal':['Physical','Crafting','Content'],
+ 'Eat a meal':['Personality','Language','Content'],'Wash':['Personality','Observation','Calm'],
+ 'Observe plants':['Intelligence','Observation','Calm']
 };
 // Integer XP, fractional attribute points (the existing 5-point level scale is unchanged).
 // The first three daily repetitions retain 100/50/25%; later ones give a small 5% tail.
@@ -44,8 +51,9 @@ function rewardPlan(label,gain,minutes,fraction,count){
  const weights={...gain};if(attribute&&!weights[attribute])weights[attribute]=1;
  const scale=Math.min(1.5,minutes/60),attrs={};
  for(const k of Object.keys(weights)){const value=rewardRound(weights[k]*scale*fraction*factor);if(value>0)attrs[k]=value}
- // At full completion, even heavily repeated actions earn a tiny amount of real skill XP.
- const xp=skill?Math.max(fraction===1?1:0,Math.floor(minutes*fraction*factor)):0;
+ // At full completion, short actions earn at least 1 XP, capped at 10 awards per action per day.
+ const minXP=minutes<1&&fraction>=.25?1:fraction===1?1:0;
+ const xp=skill?(minutes<1&&count>=10?0:Math.max(minXP,Math.floor(minutes*fraction*factor))):0;
  return {attrs,skill,xp,mood};
 }
 function rewardState(){S.actionHistory??=[];S.actionCounts??={};S.npcActionDay??={}}
@@ -58,7 +66,7 @@ function settleAction(stopped){
  if(!stopped&&fraction<1)return false;
  rewardState();const snapshot=JSON.stringify(S),day=Math.floor(now/864e5),key=day+'|'+t.label;
  const count=S.actionCounts[key]||0,p=rewardPlan(t.label,t.gain||{},duration/MIN,fraction,count);
- const record={label:t.label,time:now,fraction,attrs:p.attrs,skill:p.skill,xp:p.xp,mood:p.mood,aff:0,trust:0};
+ const record={label:t.label,time:now,fraction,repeat:count,attrs:p.attrs,skill:p.skill,xp:p.xp,mood:p.mood,aff:0,trust:0};
  try{
   if(fraction>=.25){S.actionCounts[key]=count+1;gainIt(p.attrs);
    if(p.xp)S.skills[p.skill]=(S.skills[p.skill]||0)+p.xp;
@@ -81,7 +89,7 @@ const rewardHTML=r=>{const lines=Object.entries(r.attrs).map(([k,v])=>`${k} +${v
  if(r.person&&r.trust)lines.push(`${r.person}: Trust +${r.trust}`);
  if(r.mood)lines.push(`Mood: ${r.mood}`);
  if(r.points)lines.push(`${r.category} +${r.points}`);
- if(r.cells)lines.push(`Map cells explored: ${r.cells}`);
+ if(r.cells)lines.push(`Map cells explored: ${r.cells}`);if(r.location)lines.push(`Location: ${r.location}`);if(r.item)lines.push(`Picked up: ${r.item}`);if(r.pet)lines.push(`Bond with ${r.pet}: ${r.petBond}`);
  return `<b>${r.label} · ${r.fraction===1?'Completed':'Stopped'} (${Math.floor(r.fraction*100)}%)</b><br><small>${lines.join('<br>')||'No growth earned.'}</small>`};
 const rewardWorld=world_;world_=()=>{rewardWorld();const r=S.actionHistory?.at(-1);if(r&&!S.task&&!S.dead&&Date.now()-r.time<3600000)$('life').insertAdjacentHTML('afterbegin',`<div class="card"><h2>Action result</h2>${rewardHTML(r)}</div>`)};
 const rewardPeople=people;people=()=>{rewardPeople();$('profile').insertAdjacentHTML('beforeend',`<h2>Growth history</h2>${(S.actionHistory||[]).slice(-30).reverse().map(r=>`<div class="card"><small>${new Date(r.time).toLocaleString(document.documentElement.lang)}</small><br>${rewardHTML(r)}</div>`).join('')||'<p>No actions recorded yet.</p>'}`)};

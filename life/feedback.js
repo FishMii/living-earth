@@ -1,24 +1,25 @@
 // Pixel action feedback uses the existing scene renderer and character appearance.
 // Sound is synthesized locally; no downloads, permissions, or external assets.
 const AV_KEY='le-av-settings-v1';
-let av={effects:true,music:false,volume:.70,animation:!matchMedia('(prefers-reduced-motion: reduce)').matches};
+let av={effects:true,music:false,volume:.70,effectsVolume:1,musicVolume:.7,animation:!matchMedia('(prefers-reduced-motion: reduce)').matches};
 try{const saved=JSON.parse(localStorage.getItem(AV_KEY)||'null');if(saved)av={...av,...saved}}catch(e){}
-av.volume=Number.isFinite(+av.volume)?Math.max(0,Math.min(1,+av.volume)):.70;
+av.volume=Number.isFinite(+av.volume)?Math.max(0,Math.min(1,+av.volume)):.70;av.effectsVolume=Number.isFinite(+av.effectsVolume)?Math.max(0,Math.min(1,+av.effectsVolume)):1;av.musicVolume=Number.isFinite(+av.musicVolume)?Math.max(0,Math.min(1,+av.musicVolume)):.7;
 function animationEnabled(){return !!av.animation}
 const MOTION_GROUPS={
  cry:['Cry for attention','Cry'],
+ stretch:['Stretch'],clap:['Clap'],laugh:['Laugh'],wave:['Wave'],hello:['Say Hello'],pickup:['Pick Up'],touch:['Touch'],pet:['Pet'],
  smile:['Smile','Babble back'],
- observe:['Watch the room','Look around','Stare','Watch the others','Look around the cart','Wander and think'],
+ observe:['Watch the room','Look around','Look Around','Observe plants','Stare','Watch the others','Look around the cart','Wander and think'],
  reach:['Reach for something','Reach out','Show what you found'],
  listen:['Listen to a voice','Listen quietly','Ask about the war he saw'],
  play:['Play','Play together','Invent a fairer game'],
  read:['Practise words','Follow an interest','Study','Read a book','Study hard','Knowledge','Ask questions'],
  train:['Train your body','Practise a skill','Try to walk','Race him','Ask to learn','Strength'],
- craft:['Help at home','Try a trade','Village work','Help all season','Help the family','Help repair it'],
+ craft:['Prepare a meal','Help at home','Try a trade','Village work','Help all season','Help the family','Help repair it'],
  talk:['Spend time with friends','Visit friends','Time with family','Manage family matters','Teach the young','Advise neighbours','Tell family stories','Sit with old friends','Chat with family','Chat with classmates','Organise the children','Serve the community','Gather helpers','Share your experience','Tell its story','Help sell goods'],
  walk:['Explore nearby','Explore further','Travel and explore','Walk the land','Outing with family','Take a walk','Fetch an adult','Walk away'],
- rest:['Rest in the sun','Rest','Reflect on your life','Fall asleep beside her','Stay home','Keep it close','Let them find their way','Ignore him','Turn away'],
- care:['Cuddle with family','Care for it','A new child','A new life'],
+ rest:['Wash','Rest in the sun','Rest','Reflect on your life','Fall asleep beside her','Stay home','Keep it close','Let them find their way','Ignore him','Turn away'],
+ care:['Eat a meal','Cuddle with family','Care for it','A new child','A new life'],
  gift:['Give a gift','Send a gift'],
  wedding:['A wedding'],
  death:['End of life']
@@ -30,7 +31,7 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
  const k=act.kind,hero=id===act.actor,other=id===act.target;
  // Independent rhythms avoid all actors moving in lockstep. The pose stays recognizable.
  const beat=t%12,slow=a>=65?Math.floor(t/2):t,walk=slow%24;
- const stride=hero&&k==='walk',exercise=hero&&k==='train',play=hero&&k==='play';
+ const stride=hero&&k==='walk',exercise=hero&&k==='train',play=hero&&k==='play',crouch=hero&&(k==='pickup'||k==='pet');
  const move=stride||exercise||play,offset=stride?Math.round(3*Math.sin(walk*Math.PI/12)):play?Math.round(2*Math.sin(beat*Math.PI/6)):0;
  const head=hero&&k==='observe'?(t%32<10?-1:t%32<22?0:1):hero&&k==='listen'&&act.target?1:0;
  const rest=hero&&k==='rest',infant=a<3,xx=x+offset;
@@ -44,7 +45,7 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
   return
  }
  const bob=hero&&k==='cry'&&beat<3?1:exercise&&beat<5?1:play&&beat<3?1:0;
- const y=52-s-bob,h=Math.max(4,Math.round(s*.45)),body=Math.max(4,s-h),foot=infant?1:2,arm=Math.max(2,Math.round(s*.25));
+ const y=52-s-bob+(crouch?3:0),h=Math.max(4,Math.round(s*.45)),body=Math.max(4,s-h),foot=infant?1:2,arm=Math.max(2,Math.round(s*.25));
  box(g,'#00000033',xx-1,51,11,2);
  if(L.p?.sex==='F'&&!infant)box(g,hair,xx-1+head,y+1,11,h+1);
  box(g,cloth,xx+1,y+h,7,body-foot);
@@ -55,13 +56,26 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
  if(hero&&k==='cry'){box(g,INK,xx+2,eyeY,2,1);box(g,INK,xx+5,eyeY,2,1);box(g,'#a8584a',xx+4,mouthY,2,2);box(g,'#8cd7f5',xx+2,eyeY+1+t%3,1,2);box(g,'#8cd7f5',xx+6,eyeY+1+(t+1)%3,1,2)}
  else{
   box(g,blink?INK:L.eye,xx+2+head,eyeY,blink?2:1,1);box(g,blink?INK:L.eye,xx+6+head,eyeY,1,1);
-  if(hero&&['smile','wedding','reward','game'].includes(k)){box(g,'#a8584a',xx+3,mouthY,3,1);box(g,'#a8584a',xx+2,mouthY-1,1,1);box(g,'#a8584a',xx+6,mouthY-1,1,1)}
+  if(hero&&['smile','laugh','wedding','reward','game'].includes(k)){box(g,'#a8584a',xx+3,mouthY,3,1);box(g,'#a8584a',xx+2,mouthY-1,1,1);box(g,'#a8584a',xx+6,mouthY-1,1,1)}
   else box(g,'#a8584a',xx+4+head,mouthY,2,hero&&k==='talk'&&beat<4||other&&k==='listen'&&beat<4?2:1)
  }
- const shoulder=y+h+1,gesture=hero&&['reach','gift','train','craft','play','talk','care','wedding'].includes(k)||other&&['talk','listen','gift','care','wedding'].includes(k);
+ const shoulder=y+h+1,gesture=hero&&['reach','gift','train','craft','play','talk','care','wedding','stretch','clap','wave','hello','pickup','touch','pet'].includes(k)||other&&['talk','listen','gift','care','wedding'].includes(k);
  const lift=gesture?(beat<5?arm-1:Math.max(0,arm-2)):0;
- box(g,skin,xx-1,shoulder-lift,2,arm);box(g,skin,xx+8,shoulder-(exercise?arm-lift:lift),2,arm);
- if(hero&&k==='reach'){const extend=beat<7?3:1;box(g,skin,xx+8,shoulder-1,extend+2,2);box(g,'#d5a34f',xx+14,shoulder-1,3,3)}
+ if(hero&&k==='stretch'){
+  box(g,skin,xx+1,shoulder-6,2,7);box(g,skin,xx+7,shoulder-6,2,7);box(g,skin,xx,shoulder-7,3,2);box(g,skin,xx+7,shoulder-7,3,2);
+ }else if(hero&&k==='clap'){
+  box(g,skin,xx+1,shoulder-1,3,arm);box(g,skin,xx+6,shoulder-1,3,arm);box(g,skin,xx+3,shoulder-1,3,2);box(g,skin,xx+5,shoulder-1,3,2);
+ }else if(hero&&(k==='wave'||k==='hello')){
+  box(g,skin,xx-1,shoulder-1,2,arm);box(g,skin,xx+8,shoulder-arm-3,2,arm+3);box(g,skin,xx+8+(beat%4<2?1:0),shoulder-arm-5,3,2);
+  box(g,skin,xx+4,shoulder-1,2,arm);
+ }else if(hero&&k==='pickup'){
+  box(g,skin,xx-1,shoulder+2,2,arm);box(g,skin,xx+8,shoulder+2,2,arm);box(g,skin,xx+7,shoulder+arm,4,2);
+ }else if(hero&&k==='pet'){
+  box(g,skin,xx-1,shoulder+1,2,arm);box(g,skin,xx+8,shoulder+1,2,arm);box(g,skin,xx+8,shoulder+arm,4,2);
+ }else{
+  box(g,skin,xx-1,shoulder-lift,2,arm);box(g,skin,xx+8,shoulder-(exercise?arm-lift:lift),2,arm);
+ }
+ if(hero&&(k==='reach'||k==='touch')){const extend=beat<7?3:1;box(g,skin,xx+8,shoulder-1,extend+2,2);box(g,'#d5a34f',xx+14,shoulder-1,3,3)}
  if(hero&&k==='read'){box(g,PAPER,xx-1,shoulder+1,11,4);box(g,'#ac7652',xx+4,shoulder+1,1,4);box(g,t%27<3?'#d4b98b':'#fff8e6',xx+5,shoulder+1,4,3);if(t%27<3)box(g,PAPER,xx+4,shoulder-1,2,3)}
  if(hero&&k==='craft'){box(g,'#8b6247',xx+9,shoulder-lift-2,1,5);box(g,'#8d9aa0',xx+7,shoulder-lift-3,5,2)}
  if(exercise&&a>=12){box(g,'#a8b1b4',xx-3,shoulder-lift-2,5,2);box(g,'#a8b1b4',xx+7,shoulder-(arm-lift)-2,5,2)}
@@ -70,6 +84,12 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
 }
 function drawActionProps(g,act,who,t){
  const k=act.kind,step=t%8,actor=who.indexOf(act.actor),x=who.length===1?48:28+Math.max(0,actor)*22;
+ if(k==='wave'||k==='hello'){box(g,GOLD,x+10,17-step%3,2,2);box(g,GOLD,x+14,20-step%3,2,2)}
+ if(k==='clap'){box(g,GOLD,x-5,23,2,2);box(g,GOLD,x+7,23,2,2)}
+ if(k==='laugh'){box(g,GOLD,x+10,17-step%3,2,2);box(g,PAPER,x+13,20-step%3,2,2)}
+ if(k==='stretch'){box(g,GOLD,x-4,16,2,4);box(g,GOLD,x+9,16,2,4)}
+ if(k==='pickup'||k==='touch'){box(g,'#d5a34f',x+13,45,4,4);box(g,GOLD,x+14,44,2,1)}
+ if(k==='pet'){box(g,'#a87958',x+12,45,5,4);box(g,'#e0c49c',x+15,44,3,2)}
  if(k==='talk'||k==='listen'){const partner=who.indexOf(act.target),speaker=partner>=0&&(k==='listen'||t%24>=12)?28+partner*22:x;for(let i=0;i<3;i++)box(g,i===step%3?GOLD:PAPER,speaker-4+i*3,17+(i===1?0:1),2,2)}
  if(k==='observe'){box(g,PAPER,x+(step<4?-12:9),21,3,1);box(g,PAPER,x+(step<4?-11:10),20,1,3)}
  if(k==='wedding'||k==='care'||k==='smile'){const y=16-step%4;box(g,'#d47a68',x-3,y,2,2);box(g,'#d47a68',x+1,y,2,2);box(g,'#d47a68',x-3,y+2,6,2);box(g,'#d47a68',x-1,y+4,2,1)}
@@ -87,7 +107,7 @@ function ensureAudio(){
   return true
  }catch(e){return false}
 }
-function applyAudio(){if(!audio)return;const t=audio.currentTime;master.gain.setTargetAtTime(av.volume,t,.025);effectBus.gain.cancelScheduledValues(t);if(av.effects)effectBus.gain.setTargetAtTime(2.8,t,.02);else{effectBus.gain.value=0;effectBus.gain.setValueAtTime(0,t)};musicBus.gain.setTargetAtTime(av.music&&!document.hidden&&!live?.key?.startsWith('sound-')?(effectVoices.size?.055:.16):0,t,.04);challengeBus.gain.setTargetAtTime(.9,t,.02)}
+function applyAudio(){if(!audio)return;const t=audio.currentTime;master.gain.setTargetAtTime(av.volume,t,.025);effectBus.gain.cancelScheduledValues(t);if(av.effects)effectBus.gain.setTargetAtTime(3.4*av.effectsVolume,t,.02);else{effectBus.gain.value=0;effectBus.gain.setValueAtTime(0,t)};musicBus.gain.setTargetAtTime(av.music&&!document.hidden&&!live?.key?.startsWith('sound-')?(effectVoices.size?.20:.62)*av.musicVolume:0,t,.04);challengeBus.gain.setTargetAtTime(.9,t,.02)}
 function tone(f,delay,len,amp,type,bus,end=f){
  if(!audio||audio.state!=='running'||!bus)return;
  const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;
@@ -96,6 +116,15 @@ function tone(f,delay,len,amp,type,bus,end=f){
  o.connect(v).connect(bus);voices.add(o);if(bus===effectBus)effectVoices.add(o);o.onended=()=>{voices.delete(o);effectVoices.delete(o);o.disconnect();v.disconnect();if(bus===effectBus&&!effectVoices.size)applyAudio()};o.start(t);o.stop(t+len+.01)
 }
 const SFX={
+ stretch:[[330,0,.16,.11,'sine',440],[440,.18,.18,.11,'sine',550]],
+ clap:[[620,0,.07,.13,'triangle',390],[620,.12,.07,.13,'triangle',390]],
+ laugh:[[490,0,.11,.1,'sine',620],[590,.14,.12,.1,'sine',720],[500,.28,.15,.09,'sine',650]],
+ wave:[[523,0,.12,.10,'sine'],[659,.14,.16,.10,'sine']],
+ hello:[[440,0,.12,.10,'sine'],[554,.14,.16,.10,'sine']],
+ pickup:[[240,0,.10,.10,'triangle',420],[440,.14,.12,.09,'triangle']],
+ touch:[[520,0,.08,.08,'triangle'],[680,.10,.10,.07,'sine']],
+ pet:[[392,0,.18,.10,'sine'],[523,.20,.24,.10,'sine']],
+
  cry:[[330,0,.19,.12,'sine',220],[390,.2,.23,.1,'sine',250]],
  smile:[[523,0,.13,.1,'sine'],[659,.12,.16,.1,'sine']],
  observe:[[392,0,.12,.07,'triangle'],[494,.13,.13,.06,'triangle']],
@@ -169,7 +198,7 @@ function actionFeedback(label,target,phase,record){
 }
 function saveAV(){try{localStorage.setItem(AV_KEY,JSON.stringify(av))}catch(e){}applyAudio();updateMusic();if(!av.effects){for(const o of effectVoices)try{o.stop()}catch(e){}}if(!av.animation){clearFeedback();paint()}}
 const avPeople=people;people=()=>{avPeople();const profile=$('profile'),anchor=profile.querySelector('#language')?.closest('label')||profile.querySelector('#reset');if(!anchor)return;
- anchor.insertAdjacentHTML('afterend',`<div class="card av-settings"><label>Sound Effects <input type="checkbox" data-av="effects"${av.effects?' checked':''}></label><label>Background Music <input type="checkbox" data-av="music"${av.music?' checked':''}></label><label>Volume <input type="range" min="0" max="100" value="${Math.round(av.volume*100)}" data-av="volume" aria-label="Volume"><output>${Math.round(av.volume*100)}%</output></label><label>Animation <input type="checkbox" data-av="animation"${av.animation?' checked':''}></label><small>Sound Match uses gameplay audio even when sound effects are off. Tap to enable audio.</small></div>`);
- const panel=profile.querySelector('.av-settings');panel.oninput=e=>{const k=e.target.dataset.av;if(!k)return;av[k]=k==='volume'?+e.target.value/100:e.target.checked;if(k==='volume')panel.querySelector('output').textContent=e.target.value+'%';if(av.effects||av.music)ensureAudio();saveAV()}
+ anchor.insertAdjacentHTML('afterend',`<div class="card av-settings"><label>Sound Effects <input type="checkbox" data-av="effects"${av.effects?' checked':''}></label><label>Background Music <input type="checkbox" data-av="music"${av.music?' checked':''}></label><label>Master Volume <input type="range" min="0" max="100" value="${Math.round(av.volume*100)}" data-av="volume" aria-label="Master Volume"><output data-out="volume">${Math.round(av.volume*100)}%</output></label><label>Sound Effects Volume <input type="range" min="0" max="100" value="${Math.round(av.effectsVolume*100)}" data-av="effectsVolume" aria-label="Sound Effects Volume"><output data-out="effectsVolume">${Math.round(av.effectsVolume*100)}%</output></label><label>Music Volume <input type="range" min="0" max="100" value="${Math.round(av.musicVolume*100)}" data-av="musicVolume" aria-label="Music Volume"><output data-out="musicVolume">${Math.round(av.musicVolume*100)}%</output></label><label>Animation <input type="checkbox" data-av="animation"${av.animation?' checked':''}></label><small>Sound Match uses gameplay audio even when sound effects are off. Tap to enable audio.</small></div>`);
+ const panel=profile.querySelector('.av-settings');panel.oninput=e=>{const k=e.target.dataset.av;if(!k)return;av[k]=['volume','effectsVolume','musicVolume'].includes(k)?+e.target.value/100:e.target.checked;const out=panel.querySelector(`[data-out="${k}"]`);if(out)out.textContent=e.target.value+'%';if(av.effects||av.music)ensureAudio();saveAV()}
 };
 render();

@@ -28,3 +28,32 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .av-settings{display:grid;gap:12px}.av-settings label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}.av-settings input[type=range]{width:42%;min-width:60px;accent-color:#66845a}.av-settings input[type=checkbox]{width:22px;height:22px;accent-color:#66845a}
 .action-feedback{position:fixed;z-index:100;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:min(220px,calc(100vw - 24px));padding:10px 12px;background:#f4f3e9;color:#354c38;border:1px solid #c9d4bc;border-radius:14px;box-shadow:0 4px 18px #354c3826;pointer-events:none;display:grid;gap:5px;overflow-wrap:anywhere}
 .action-feedback small{line-height:1.35}.action-preview{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;display:block}
+
+#earth.page{overflow-x:hidden;overflow-y:auto!important;scroll-behavior:smooth}
+#scene{scroll-margin-top:10px}
+#environment{background:#f2f0e5;color:#354c38}
+.env-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.env-header p{margin:2px 0 0;font-size:13px}
+.env-chip{border-radius:20px;padding:5px 10px;background:#e1e9d8;color:#526b4b;font-size:12px;white-space:nowrap}
+.env-card{background:#fffdf5;border:1px solid #e2e1d5;border-radius:15px;padding:13px;margin:10px 0 16px;box-shadow:0 2px 8px #354c3810}
+.env-card>small{display:block;color:#788570;margin-top:4px}
+#env-map{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border-radius:10px;margin-top:12px;touch-action:manipulation;cursor:pointer}
+.env-progress{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#66775e;margin-top:10px}
+.env-progress-track{height:7px;background:#e8eadf;border-radius:9px;overflow:hidden;margin-top:5px}
+.env-progress-track i{display:block;height:100%;background:#73936a;border-radius:9px}
+.env-room-list{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px}
+.env-room-btn{border:1px solid #d3ddca;border-radius:18px;padding:8px 11px;background:#eaf0e3;color:#405b3c;font:inherit;font-size:13px}
+.env-room-btn.active{background:#66845a;color:white;border-color:#66845a}
+.env-room-btn.secondary{background:#f3eee0;border-style:dashed;color:#796b51}
+.env-object-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.env-object{min-width:0;border:1px solid #e3e2d8;background:#fff;border-radius:11px;padding:10px;display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;gap:1px 7px;color:#354c38;font:inherit}
+.env-object span{grid-row:1/3;font-size:21px}
+.env-object b{font-size:13px;overflow-wrap:anywhere}
+.env-object small{font-size:11px;color:#84907d}
+#environment h2{font-size:16px;margin:18px 0 7px}
+#environment .btn{margin:4px}
+@media(min-width:700px){#environment{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}.env-card{padding:18px}#env-map{max-height:500px}}
+
+nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+nav button{min-width:0;padding-left:2px;padding-right:2px;font-size:clamp(9px,2.8vw,12px);white-space:nowrap}
+nav button svg{width:19px;height:19px;flex:none}
