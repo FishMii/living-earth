@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:living-earth:character-art-profile:1",
+  "title": "Living Earth character art production record (not a save schema)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "personId",
+    "appearanceVersion",
+    "appearanceSeed",
+    "visualRace",
+    "appearance",
+    "outfits",
+    "views",
+    "stageRefs",
+    "expressionRefs"
+  ],
+  "properties": {
+    "personId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "appearanceVersion": {
+      "const": "1.0.0"
+    },
+    "appearanceSeed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visualRace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "faceShape",
+        "eyeShape",
+        "eyeColor",
+        "browShape",
+        "noseShape",
+        "mouthShape",
+        "skinTone",
+        "baseHairColor",
+        "hairShape",
+        "bodyBuild",
+        "marks",
+        "raceFeatures"
+      ],
+      "properties": {
+        "faceShape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eyeShape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eyeColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "browShape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "noseShape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mouthShape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skinTone": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "baseHairColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "hairShape": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bodyBuild": {
+          "type": "string",
+          "minLength": 1
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "raceFeatures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "outfits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "primary",
+          "secondary",
+          "accent",
+          "silhouette",
+          "accessories"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "primary": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "secondary": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "silhouette": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accessories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "views": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "front",
+        "side_or_three_quarter",
+        "back",
+        "head_closeup"
+      ],
+      "properties": {
+        "front": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "side_or_three_quarter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "back": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "head_closeup": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "stageRefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "infant",
+        "child",
+        "teen",
+        "adult",
+        "middle",
+        "elder"
+      ],
+      "properties": {
+        "infant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "child": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "teen": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "adult": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "middle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "elder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "expressionRefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "neutral",
+        "smile",
+        "happy",
+        "surprised",
+        "thinking",
+        "worried",
+        "angry",
+        "sad"
+      ],
+      "properties": {
+        "neutral": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "smile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "happy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "surprised": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thinking": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "worried": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "angry": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sad": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

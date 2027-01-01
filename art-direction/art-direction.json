@@ -1,0 +1,158 @@
+{
+  "version": "1.0.0",
+  "status": "style-locked",
+  "style": "Colorful Whimsical Fantasy Cartoon Illustration",
+  "references": [
+    {
+      "path": "references/fantasy-world-atlas.png",
+      "sha256": "74962114a036e190502ae923f6d0525ba1aa48124c1e864bf7d7d2f793cae0f9"
+    },
+    {
+      "path": "references/character-style-reference.png",
+      "sha256": "053efad46a735c6c2e47e75baef16d7ecc4c609266b798a6b7b39918e9521fe4"
+    }
+  ],
+  "adultHeadUnits": {
+    "min": 3,
+    "max": 4,
+    "exclude": "horns, crowns, projecting hair"
+  },
+  "stages": [
+    {
+      "id": "infant",
+      "minAge": 0,
+      "maxAge": 2,
+      "zh": "婴儿"
+    },
+    {
+      "id": "child",
+      "minAge": 3,
+      "maxAge": 11,
+      "zh": "儿童"
+    },
+    {
+      "id": "teen",
+      "minAge": 12,
+      "maxAge": 17,
+      "zh": "少年"
+    },
+    {
+      "id": "adult",
+      "minAge": 18,
+      "maxAge": 44,
+      "zh": "青年"
+    },
+    {
+      "id": "middle",
+      "minAge": 45,
+      "maxAge": 64,
+      "zh": "中年"
+    },
+    {
+      "id": "elder",
+      "minAge": 65,
+      "maxAge": null,
+      "zh": "老年"
+    }
+  ],
+  "expressions": [
+    "neutral",
+    "smile",
+    "happy",
+    "surprised",
+    "thinking",
+    "worried",
+    "angry",
+    "sad"
+  ],
+  "requiredViews": [
+    "front",
+    "side_or_three_quarter",
+    "back",
+    "head_closeup"
+  ],
+  "visualRaceReferences": [
+    "Human",
+    "Elf",
+    "Beastkin",
+    "Dwarf",
+    "Dragonkin",
+    "Celestial",
+    "Demonkin",
+    "Aquatic"
+  ],
+  "raceReferencesAreNotRoster": true,
+  "raceTerritoryAssignments": {},
+  "outfitDirections": [
+    "adventurer",
+    "scholar",
+    "merchant",
+    "soldier",
+    "noble",
+    "priest",
+    "artisan",
+    "farmer",
+    "lord"
+  ],
+  "paletteRoles": [
+    "primary",
+    "secondary",
+    "accent"
+  ],
+  "optionalPaletteExamples": {
+    "Outline": "#382E3C",
+    "Azure": "#2879D4",
+    "Leaf": "#58A845",
+    "Gold": "#F4BE49",
+    "Coral": "#E77964",
+    "Cream": "#FFF2D6",
+    "Violet": "#7956B8"
+  },
+  "forbidden": [
+    "photorealism",
+    "realistic_3d",
+    "low_poly",
+    "pixel_art",
+    "traditional_anime_portrait",
+    "overdetailed_realistic_rpg",
+    "extreme_infantile_proportions"
+  ],
+  "identityPolicy": {
+    "sharedPlayerNpc": true,
+    "key": "personId",
+    "preserveExistingLook": true,
+    "stableFields": [
+      "faceShape",
+      "eyeShape",
+      "eyeColor",
+      "browShape",
+      "noseShape",
+      "mouthShape",
+      "skinTone",
+      "baseHairColor",
+      "hairShape",
+      "bodyBuild",
+      "marks",
+      "raceFeatures"
+    ],
+    "deriveStageFromGame": true,
+    "neverRerollOnRender": true
+  },
+  "mapPolicy": {
+    "keepOriginalImage": true,
+    "keepGeography": true,
+    "keepFogAndMarkerCoordinates": true,
+    "protectWorldTree": true
+  },
+  "releaseGate": [
+    "reference_match",
+    "identity_consistency",
+    "eight_expressions",
+    "six_age_stages",
+    "anatomy_and_contact",
+    "save_and_game_regression",
+    "mobile_and_desktop_review"
+  ],
+  "runtimeImplementation": "not_included",
+  "changeApproval": "project_owner"
+}

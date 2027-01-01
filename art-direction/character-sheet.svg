@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1240" viewBox="0 0 1600 1240">
+<rect width="1600" height="1240" fill="#FFFDF5"/>
+<g font-family="sans-serif" fill="#34483B">
+<text x="48" y="57" font-size="30" font-weight="bold">LIVING EARTH / CHARACTER PRODUCTION SHEET</text>
+<text x="48" y="87" font-size="17">V1.0  •  Blank editable layout  •  Character ID: __________________  •  Outfit: __________________</text>
+<rect x="48" y="112" width="358" height="390" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="60" y="136" font-size="16" font-weight="bold">FRONT</text>
+<path d="M82 159.0 H394" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="58" y="164.0" font-size="12" fill="#8B9C89">0</text>
+<path d="M82 237.8 H394" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="58" y="242.8" font-size="12" fill="#8B9C89">1</text>
+<path d="M82 316.5 H394" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="58" y="321.5" font-size="12" fill="#8B9C89">2</text>
+<path d="M82 395.2 H394" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="58" y="400.2" font-size="12" fill="#8B9C89">3</text>
+<path d="M82 474.0 H394" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="58" y="479.0" font-size="12" fill="#8B9C89">4</text>
+<path d="M227.0 159 V474" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<rect x="430" y="112" width="358" height="390" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="442" y="136" font-size="16" font-weight="bold">SIDE / 3⁄4</text>
+<path d="M464 159.0 H776" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="440" y="164.0" font-size="12" fill="#8B9C89">0</text>
+<path d="M464 237.8 H776" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="440" y="242.8" font-size="12" fill="#8B9C89">1</text>
+<path d="M464 316.5 H776" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="440" y="321.5" font-size="12" fill="#8B9C89">2</text>
+<path d="M464 395.2 H776" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="440" y="400.2" font-size="12" fill="#8B9C89">3</text>
+<path d="M464 474.0 H776" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="440" y="479.0" font-size="12" fill="#8B9C89">4</text>
+<path d="M609.0 159 V474" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<rect x="812" y="112" width="358" height="390" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="824" y="136" font-size="16" font-weight="bold">BACK</text>
+<path d="M846 159.0 H1158" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="822" y="164.0" font-size="12" fill="#8B9C89">0</text>
+<path d="M846 237.8 H1158" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="822" y="242.8" font-size="12" fill="#8B9C89">1</text>
+<path d="M846 316.5 H1158" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="822" y="321.5" font-size="12" fill="#8B9C89">2</text>
+<path d="M846 395.2 H1158" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="822" y="400.2" font-size="12" fill="#8B9C89">3</text>
+<path d="M846 474.0 H1158" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<text x="822" y="479.0" font-size="12" fill="#8B9C89">4</text>
+<path d="M991.0 159 V474" stroke="#D4DED3" stroke-dasharray="6 5"/>
+<rect x="1194" y="112" width="358" height="390" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="1206" y="136" font-size="16" font-weight="bold">HEAD CLOSE-UP</text>
+<text x="48" y="534" font-size="20" font-weight="bold">EXPRESSION STUDIES</text>
+<rect x="48" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="60" y="574" font-size="16" font-weight="bold">NEUTRAL</text>
+<rect x="238" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="250" y="574" font-size="16" font-weight="bold">SMILE</text>
+<rect x="428" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="440" y="574" font-size="16" font-weight="bold">HAPPY</text>
+<rect x="618" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="630" y="574" font-size="16" font-weight="bold">SURPRISED</text>
+<rect x="808" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="820" y="574" font-size="16" font-weight="bold">THINKING</text>
+<rect x="998" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="1010" y="574" font-size="16" font-weight="bold">WORRIED</text>
+<rect x="1188" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="1200" y="574" font-size="16" font-weight="bold">ANGRY</text>
+<rect x="1378" y="550" width="178" height="175" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="1390" y="574" font-size="16" font-weight="bold">SAD</text>
+<text x="48" y="760" font-size="20" font-weight="bold">AGE CONTINUITY</text>
+<rect x="48" y="776" width="238" height="270" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="60" y="800" font-size="16" font-weight="bold">INFANT</text>
+<rect x="301" y="776" width="238" height="270" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="313" y="800" font-size="16" font-weight="bold">CHILD</text>
+<rect x="554" y="776" width="238" height="270" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="566" y="800" font-size="16" font-weight="bold">TEEN</text>
+<rect x="807" y="776" width="238" height="270" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="819" y="800" font-size="16" font-weight="bold">ADULT</text>
+<rect x="1060" y="776" width="238" height="270" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="1072" y="800" font-size="16" font-weight="bold">MIDDLE</text>
+<rect x="1313" y="776" width="238" height="270" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="1325" y="800" font-size="16" font-weight="bold">ELDER</text>
+<rect x="48" y="1060" width="358" height="128" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="60" y="1084" font-size="16" font-weight="bold">COSTUME / ACCESSORIES</text>
+<rect x="430" y="1060" width="358" height="128" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="442" y="1084" font-size="16" font-weight="bold">RACE FEATURES / MARKS</text>
+<rect x="812" y="1060" width="358" height="128" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="824" y="1084" font-size="16" font-weight="bold">PALETTE / MATERIALS</text>
+<rect x="1194" y="1060" width="358" height="128" rx="12" fill="#FFFFFF" stroke="#C6D2C1" stroke-width="1.5"/>
+<text x="1206" y="1084" font-size="16" font-weight="bold">CONTACT / RIG NOTES</text>
+<text x="48" y="1217" font-size="15" fill="#627267">Adult turnaround guides: four head units as a layout aid; approved adult art remains approximately 3–4 heads tall. No artwork is supplied in these slots.</text></g></svg>

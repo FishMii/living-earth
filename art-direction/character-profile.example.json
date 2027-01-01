@@ -1,0 +1,59 @@
+{
+  "personId": "EXAMPLE-NOT-A-GAME-ID",
+  "appearanceVersion": "1.0.0",
+  "appearanceSeed": "example-stable-seed",
+  "visualRace": "Human",
+  "appearance": {
+    "faceShape": "soft oval",
+    "eyeShape": "rounded almond",
+    "eyeColor": "#2C62A8",
+    "browShape": "soft arch",
+    "noseShape": "small rounded",
+    "mouthShape": "gentle curve",
+    "skinTone": "#E8B48A",
+    "baseHairColor": "#8B4E29",
+    "hairShape": "swept short layered",
+    "bodyBuild": "average",
+    "marks": [],
+    "raceFeatures": []
+  },
+  "outfits": [
+    {
+      "id": "example-village",
+      "role": "farmer",
+      "primary": "#58A845",
+      "secondary": "#FFF2D6",
+      "accent": "#F4BE49",
+      "silhouette": "short practical tunic",
+      "accessories": [
+        "cloth belt",
+        "work boots"
+      ]
+    }
+  ],
+  "views": {
+    "front": null,
+    "side_or_three_quarter": null,
+    "back": null,
+    "head_closeup": null
+  },
+  "stageRefs": {
+    "infant": null,
+    "child": null,
+    "teen": null,
+    "adult": null,
+    "middle": null,
+    "elder": null
+  },
+  "expressionRefs": {
+    "neutral": null,
+    "smile": null,
+    "happy": null,
+    "surprised": null,
+    "thinking": null,
+    "worried": null,
+    "angry": null,
+    "sad": null
+  },
+  "notes": "Illustrative production record only. Null asset references mean not drawn; replace example ID with existing permanent personId. No character or game state is created."
+}
