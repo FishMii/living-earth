@@ -64,3 +64,7 @@ nav button svg{width:19px;height:19px;flex:none}
 
 #availability-notice{position:fixed;z-index:10000;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;padding:11px 15px;border:1px solid #c9d1c0;border-radius:12px;background:#f8f7ef;color:#34443b;box-shadow:0 4px 16px #34443b22;font-size:13px;line-height:1.45;pointer-events:none}
 .env-room-btn:disabled{opacity:.55;cursor:default}
+
+#scene [data-scene-result]{margin:6px 0 0;padding:8px 10px;border-left:2px solid #8ca58b;background:#8ca58b14;font-size:13px;line-height:1.5}
+#scene [data-scene-result][hidden]{display:none}
+#scene [data-scene-caption]{display:block;line-height:1.5}

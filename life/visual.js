@@ -72,10 +72,14 @@ function sceneNow(){if(!$('scene'))$('vp').insertAdjacentHTML('beforebegin','<di
  $('scene').innerHTML='<h2>Current Scene</h2>'+canvas(place,who)+`<small>${place[0].toUpperCase()+place.slice(1)} · ${weather()} · ${S.task?S.task.label:'Daily life'}</small>`}
 const world0_=world_;world_=()=>{world0_();sceneNow();
  if(S.dead)$('life').insertAdjacentHTML('afterbegin',canvas('field',[S.me]));
- else document.querySelectorAll('#life [data-e][data-c="0"]').forEach(b=>{const e=EVENTS[b.dataset.e],others=[...new Set(e[4].map(c=>c[3]&&R(c[3])).filter(i=>S.people?.[i]))].slice(0,2);b.closest('.card').insertAdjacentHTML('afterbegin',canvas(eventPlace(e),[S.me,...others]))});paint()};
+ paint()};
 const person0=person;person=id=>person0(id).replace(/<span class="avatar".*?<\/span>/,m=>pic(id)||m);
 const people0=people;people=()=>{people0();document.querySelectorAll('#index .node').forEach(n=>n.insertAdjacentHTML('afterbegin',pic(n.dataset.n)));$('profile').insertAdjacentHTML('afterbegin',pic(S.me,'face big-face'))};
 const detail0=detail;detail=id=>{detail0(id);document.querySelector('body>div:last-child .sheet .body')?.insertAdjacentHTML('afterbegin',pic(id,'face big-face'))};
 const marry0=marry;marry=(a,b)=>{marry0(a,b);if((a===S.me||b===S.me)&&!S.dead){openSheet('A wedding',canvas('village',[a,b])+`<p>${S.people[a].name} married ${S.people[b].name}.</p>`);paint();if(typeof actionFeedback==='function')actionFeedback('A wedding',a===S.me?b:a,'wedding')}};
-setInterval(()=>{if(!document.hidden){if($('scene')&&$('scene').dataset.k!==current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours()){$('scene').dataset.k=current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours();sceneNow()}paint()}},160);
+setInterval(()=>{if(!document.hidden){
+ if(typeof refreshCurrentScene==='function')refreshCurrentScene();
+ else if($('scene')&&$('scene').dataset.k!==current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours()){$('scene').dataset.k=current().join()+'|'+(S.task?.label||'')+'|'+weather()+new Date().getHours();sceneNow()}
+ paint()
+}},160);
 render();

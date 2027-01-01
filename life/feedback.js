@@ -99,14 +99,14 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
  if(hero&&k==='gift'){box(g,'#d47a68',xx+9,shoulder-lift,5,4);box(g,GOLD,xx+11,shoulder-lift,1,4)}
 }
 function drawActionProps(g,act,who,t){
- const k=act.kind,step=t%8,actor=who.indexOf(act.actor),x=who.length===1?48:28+Math.max(0,actor)*22;
+ const k=act.kind,step=t%8,actor=who.indexOf(act.actor),x=act.positions?.[act.actor]!==undefined?act.positions[act.actor]+4:who.length===1?48:28+Math.max(0,actor)*22;
  if(k==='wave'||k==='hello'){box(g,GOLD,x+10,17-step%3,2,2);box(g,GOLD,x+14,20-step%3,2,2)}
  if(k==='clap'){box(g,GOLD,x-5,23,2,2);box(g,GOLD,x+7,23,2,2)}
  if(k==='laugh'){box(g,GOLD,x+10,17-step%3,2,2);box(g,PAPER,x+13,20-step%3,2,2)}
  if(k==='stretch'){box(g,GOLD,x-4,16,2,4);box(g,GOLD,x+9,16,2,4)}
  if(k==='pickup'||k==='touch'){box(g,'#d5a34f',x+13,45,4,4);box(g,GOLD,x+14,44,2,1)}
  if(k==='pet'){box(g,'#a87958',x+12,45,5,4);box(g,'#e0c49c',x+15,44,3,2)}
- if(k==='talk'||k==='listen'){const partner=who.indexOf(act.target),speaker=partner>=0&&(k==='listen'||t%24>=12)?28+partner*22:x;for(let i=0;i<3;i++)box(g,i===step%3?GOLD:PAPER,speaker-4+i*3,17+(i===1?0:1),2,2)}
+ if(k==='talk'||k==='listen'){const partner=who.indexOf(act.target),speaker=partner>=0&&(k==='listen'||t%24>=12)?(act.positions?.[act.target]!==undefined?act.positions[act.target]+4:28+partner*22):x;for(let i=0;i<3;i++)box(g,i===step%3?GOLD:PAPER,speaker-4+i*3,17+(i===1?0:1),2,2)}
  if(k==='observe'){box(g,PAPER,x+(step<4?-12:9),21,3,1);box(g,PAPER,x+(step<4?-11:10),20,1,3)}
  if(k==='wedding'||k==='care'||k==='smile'){const y=16-step%4;box(g,'#d47a68',x-3,y,2,2);box(g,'#d47a68',x+1,y,2,2);box(g,'#d47a68',x-3,y+2,6,2);box(g,'#d47a68',x-1,y+4,2,1)}
  if(k==='wedding'){box(g,'#6d8060',18,10,2,22);box(g,'#6d8060',64,10,2,22);box(g,'#6d8060',20,8,44,2);for(let j=0;j<8;j++){box(g,j%2?'#f6d2cb':GOLD,20+j*6,7,3,3)}for(let i=0;i<12;i++)box(g,[GOLD,'#f6d2cb','#a4ceaa'][i%3],12+i*6,(i*7+step*2)%29,1,2)}
@@ -202,12 +202,12 @@ function actionFeedback(label,target,phase,record){
   const place=phase==='wedding'?'village':phase==='death'?'field':phase.startsWith('game')?'home':record?.place||PLACE[label]||current()[0];
   const earned=phase!=='reward'||record?.xp||Object.keys(record?.attrs||{}).length||record?.mood||record?.aff||record?.points;
   if(earned)playEffect(sound,place);
-  if(phase==='start'){paint();return}
+  if(phase==='start'||phase==='event'){if(typeof refreshCurrentScene==='function')refreshCurrentScene();paint();return}
   const heading=phase==='reward'?'Action result':phase==='game-result'?'Mind Games':label;
   const text=phase==='reward'?(record?.attrs?Object.entries(record.attrs).map(([k,v])=>`${k} +${v}`).concat(record.xp?[`${record.skill} +${record.xp} XP`]:[],record.mood?[`Mood: ${record.mood}`]:[],record.aff?[`Affinity +${record.aff}`]:[],record.trust?[`Trust +${record.trust}`]:[]).join(' · ')||'No growth earned.':label):phase==='game-result'?`${record.grade} · +${record.points}`:label;
   const n=document.createElement('aside');n.className='action-feedback';n.setAttribute('role','status');
   const title=document.createElement('strong');title.textContent=heading;n.append(title);
-  if(animationEnabled()&&who.length&&phase!=='reward'&&!S.task){const c=document.createElement('canvas');c.width=96;c.height=56;c.className='action-preview';n.append(c);let t=0;const act={kind,actor,target:other,phase};const draw=()=>{if(!animationEnabled()||document.hidden)return;draw_(c,place,who,t++,act)};draw();feedbackFrame=setInterval(draw,125)}
+  if(animationEnabled()&&who.length&&['wedding','birth','death','game-start','game-result'].includes(phase)&&!S.task){const c=document.createElement('canvas');c.width=96;c.height=56;c.className='action-preview';n.append(c);let t=0;const act={kind,actor,target:other,phase};const draw=()=>{if(!animationEnabled()||document.hidden)return;draw_(c,place,who,t++,act)};draw();feedbackFrame=setInterval(draw,125)}
   const msg=document.createElement('small');msg.textContent=text;n.append(msg);document.body.append(n);feedbackNode=n;
   feedbackTimer=setTimeout(clearFeedback,phase==='wedding'||phase==='birth'?3800:2600)
  }catch(e){console.warn('Optional action feedback:',e)}

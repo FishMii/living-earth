@@ -101,15 +101,15 @@ function ambientNPCStateText(id,state=ambientNPCState(id)){
  const where=envRoom(room)?.name||room,act={rest:'is resting',read:'is reading',work:'is working',bake:'is working',care:'is caring for family',talk:'is talking with family',walk:'is walking nearby',play:'is playing',study:'is studying',home:'is at home'}[state.activity]||'is at home';
  return `${name} ${act} (${where})`
 }
-function ambientActorState(id){
+function ambientActorState(id,ignoreTask=false){
  if(!id||!S.people?.[id])return null;
- if(S.task&&S.task.type!=='move'&&(id===S.me||id===R(S.task.npc)))return null;
+ if(!ignoreTask&&S.task&&S.task.type!=='move'&&(id===S.me||id===R(S.task.npc)))return null;
  if(id===S.me){
   if(S.dead)return {kind:'rest',actor:id,target:null,phase:'ambient',start:0};
   const a=age(),m=S.mood;
   let kind=a<3?'idle-baby':a<12?'idle-child':a>=65?'idle-elder':'idle-adult';
   if(m==='Uneasy'||m==='uneasy'||/shy|quiet|nervous/i.test(S.people?.[id]?.trait||''))kind='idle-worried';
-  if(m==='Sleepy'||m==='Tired'||/tired|exhausted/i.test(S.body||''))kind='rest';
+  if(m==='Sleepy'||m==='Tired'||/tired|exhausted|injured|ill|incapacitated|unconscious|asleep/i.test(S.body||''))kind='rest';
   if(/playful|curious/i.test(S.people?.[id]?.trait||'')&&a>=3&&a<18)kind='idle-child';
   return {kind,actor:id,target:null,phase:'ambient',start:0,mood:m}
  }

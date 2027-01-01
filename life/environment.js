@@ -429,15 +429,26 @@ draw_=(c,place,who,tick,feedback=null)=>{
  g.fillStyle='#6e4326';g.fillRect(9,7,18,12);g.fillStyle=night?'#ffd76a':'#9fd6ef';g.fillRect(11,9,14,8);
  const objectShapes={bed:[7,31,27,14,'#927052'],sofa:[59,10,28,13,'#9c6756'],table:[38,31,20,13,'#9a704b'],hearth:[63,31,22,15,'#80604a'],basin:[62,31,20,12,'#9eb8b0'],workbench:[57,30,29,14,'#8a6645'],desk:[58,29,27,15,'#8a6645'],tree:[65,8,17,18,'#6e9654'],bench:[38,37,20,7,'#8b6544'],book:[9,31,18,10,'#b9785c'],toy:[42,18,10,9,'#d59b52']};
  room.objects.filter(o=>envState().discoveredObjects.includes(o.id)&&!o.pickedBy).slice(0,3).forEach(o=>{const a=objectShapes[o.kind];if(a){g.fillStyle=a[4];g.fillRect(...a.slice(0,4))}});
- const active=feedback||sceneAction(),mainScene=!!c.closest?.('#scene'),actorActions=[];
- who.forEach((id,i)=>{const L=lookOf(id),a=ageOf(id),s=a<3?9:a<12?13:18,x=who.length===1?44:24+i*22;
-  const action=active&&(id===active.actor||id===active.target)?active:(mainScene&&typeof ambientActorState==='function'?ambientActorState(id):null);
+ const mainScene=!!c.closest?.('#scene'),active=feedback||(mainScene?sceneAction():null),actorActions=[];
+ const layout=mainScene&&typeof sceneLayout==='function'?sceneLayout(who,active):null;
+ if(mainScene){c.dataset.action=active?.kind||'idle';c.dataset.phase=active?.phase||'ambient';c.dataset.target=active?.target||''}
+ const drawOrder=layout?.order||who;
+ drawOrder.forEach(id=>{const i=who.indexOf(id),L=lookOf(id),a=ageOf(id),s=a<3?9:a<12?13:18,x=layout?.positions[id]??(who.length===1?44:24+i*22);
+  const action=mainScene&&typeof sceneActorPlan==='function'?sceneActorPlan(id,active):(active&&(id===active.actor||id===active.target)?active:(mainScene&&typeof ambientActorState==='function'?ambientActorState(id):null));
   actorActions.push([id,action]);
-  if(action&&typeof drawActionActor==='function'){drawActionActor(g,id,L,a,s,x,typeof animationEnabled==='function'&&!animationEnabled()?0:tick,action,i);return}
+  const step=typeof animationEnabled==='function'&&!animationEnabled()?0:action?.start&&action.phase!=='ambient'?Math.max(0,Math.floor((Date.now()-action.start)/160)):tick;
+  if(action&&typeof drawActionActor==='function'){
+   if(mainScene&&typeof drawSceneActor==='function'&&drawSceneActor(g,id,L,a,s,x,step,action,i,layout))return;
+   drawActionActor(g,id,L,a,s,x,step,action,i);return
+  }
   const y=52-s;g.fillStyle=L.cloth;g.fillRect(x+1,y+Math.round(s*.45),7,Math.round(s*.5));g.fillStyle=L.skin;g.fillRect(x+1,y,7,Math.round(s*.45));g.fillStyle=L.hair;g.fillRect(x,y-2,9,3);g.fillStyle=L.eye;g.fillRect(x+2,y+4,1,1);g.fillRect(x+6,y+4,1,1)
  });
- if(active&&typeof drawActionProps==='function')drawActionProps(g,active,who,tick);
- else if(mainScene&&typeof drawActionProps==='function')actorActions.forEach(([id,a])=>{if(a)drawActionProps(g,a,[id],tick)});
+ if(active&&typeof drawActionProps==='function'){
+  const step=typeof animationEnabled==='function'&&!animationEnabled()?0:active.start?Math.max(0,Math.floor((Date.now()-active.start)/160)):tick;
+  if(mainScene&&typeof drawSceneProps==='function')drawSceneProps(g,active,who,step,layout);
+  else drawActionProps(g,active,who,step)
+ }else if(mainScene&&typeof drawActionProps==='function')actorActions.forEach(([id,a])=>{if(a)drawActionProps(g,{...a,positions:layout?.positions},[id],tick)});
+
  if(night){g.fillStyle='#10182a22';g.fillRect(3,3,90,50)}
 };
 const baseSceneNow=sceneNow;

@@ -122,7 +122,7 @@ function tick(){const now=Date.now(),t=S.task;let changed=false;clock();if($('gr
  if(changed){save();render()}
  if(S.task&&$('left')){const s=Math.ceil((S.task.end-now)/1000);$('left').textContent=`Time left: ${s/3600|0}h ${s%3600/60|0}m ${s%60}s`}}
 $('earth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.e){if(S.dead||!S.pending.includes(+b.dataset.e))return;const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);if(aff>0)earn(id==='bram'||id==='mira'?'Work':'Community',5);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`);if(typeof actionFeedback==='function')actionFeedback(label,id,'event',{place:typeof eventPlace==='function'?eventPlace(ev):null})}
+ if(b.dataset.e!==undefined){if(typeof settleEventChoice==='function')settleEventChoice(Number(b.dataset.e),Number(b.dataset.c));return}
  else if(b.dataset.a){const a=dailyActionSnapshot[Number(b.dataset.a)];beginDailyActionData(a);return}
  else if(b.id==='stop'){settleAction(true);}else return;save();render();tick()});
 $('index').onclick=e=>{const b=e.target.closest('[data-n]');if(b)detail(b.dataset.n)};
