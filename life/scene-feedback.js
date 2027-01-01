@@ -56,6 +56,8 @@ function settleEventChoice(index,choice){
   gainIt(gain);if(aff>0)earn(id==='bram'||id==='mira'?'Work':'Community',5);
   S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';
   S.pending=S.pending.filter(i=>i!==index);S.seen[index]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`);
+  const discovered=atlasEventDiscovery(S,ev,c);
+  if(discovered)S.result+=' Map cells explored: '+discovered;
   S.eventScene=eventScenePlan(index,choice,ev,c,S.result);
   // All original event effects, pending removal and the visual descriptor are one commit.
   if(!save())throw Error('event storage');
@@ -66,7 +68,7 @@ function settleEventChoice(index,choice){
  sceneEventSettling=false;availabilityClearNotice();dailySceneFeedback=null;
  // Visual failure must not undo or replay a committed event.
  try{
-  clearFeedback();render();refreshCurrentScene();paint();
+  clearFeedback();compose();render();refreshCurrentScene();paint();
   const active=sceneAction();playEffect(({lift:'care',fall:'train',feed:'care',turn:'rest',race:'train',bird:'care',show:'reach'})[active?.kind]||active?.kind||motionFor(c[0]),environmentCurrentRoom());
   focusCurrentScene(S.eventScene)
  }catch(e){console.warn('Event committed; scene presentation:',e)}

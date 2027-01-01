@@ -47,10 +47,10 @@ function person(id){const n=NPCS[id],k=S.known[id];return `<button class="card p
 function detail(id){const n=NPCS[id],k=S.known[id],s=openSheet(n[0],bar('Role',n[1])+growth(npcYears(id))+(npcYears(id)>=18?bar('Status','Commoner')+bar('Work points',(npcYears(id)-18|0)*5):'')+bar('Affinity',k.a)+bar('Trust',k.t)+bar('Personality',k.a>=30||n[3]?n[4]:'???')+bar('Secret','???')+'<h2>My notes</h2><textarea maxlength="500"></textarea>');
  const t=s.querySelector('textarea');t.value=S.notes[id]||'';t.oninput=()=>{S.notes[id]=t.value;save()}}
 const groups=()=>({Family:Object.keys(S.known).filter(i=>NPCS[i][3]),Friends:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a>=20),Acquaintances:Object.keys(S.known).filter(i=>!NPCS[i][3]&&S.known[i].a<20)});
-const KEY='le-life1',MIN=6e4,YEAR=365.25*864e5,HOME=[133,68],GW=37;let S;
+const KEY='le-life1',MIN=6e4,YEAR=365.25*864e5;let S;
 function newLife(){S={freshFamily:true,name:pick(['Ari','Robin','Sol','Wren','Kai']),sex:pick(['Girl','Boy']),birth:Date.now(),attr:ATTR.map(()=>rnd(1,5)),known:{mum:{a:50,t:60},dad:{a:45,t:55},gran:{a:40,t:50}},notes:{},log:['Born in a village on the grassland.']}}
 function upgrade(){S.birth??=Date.now()-(S.months||0)*YEAR/12;S.pending??=[];S.seen??={};S.next??=Date.now()+2*MIN;S.task??=null;S.mood??='Calm';S.points??={};S.skills??={};if(S.anchor===undefined){S.age0=(Date.now()-S.birth)/YEAR;S.anchor=Date.now()}
- if(!S.explored){S.explored=[];for(let y=0;y<19;y++)for(let x=0;x<GW;x++)if(Math.hypot(x*8+4-HOME[0],y*8+4-HOME[1])<22)S.explored.push(y*GW+x)}}
+ atlasUpgrade(S)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)newLife();upgrade();save();
@@ -75,31 +75,17 @@ function statusHTML(){const friends=Object.keys(S.known).filter(i=>!NPCS[i][3]&&
 function skillsHTML(){return '<h2>Attributes</h2>'+ATTR.map((a,i)=>meter(`${a} · Lv ${S.attr[i]/5|0}`,S.attr[i]%5/5,`${S.attr[i]} points · ${Math.round((5-S.attr[i]%5)*1000)/1000} to next level`)).join('')+
  '<h2>Skills</h2>'+(Object.entries(S.skills).map(([k,m])=>meter(`${k} · Lv ${m/300|0}`,m%300/300,`${Math.round(m/60*100)/100} h practised · ${Math.round((300-m%300)/60*100)/100} h to next level`)).join('')||'<div class="card">Finish an activity to start a skill.</div>')+
  '<h2>Other paths</h2><div class="card">Career, adventurer rank, family standing and political standing: not available yet.</div>'}
-$('earth').innerHTML=`<div id="clock" class="card"></div><div id="vp"><canvas></canvas></div><small id="place">Drag, pinch or scroll the map. Tap a discovered place.</small><div id="life"></div>`;
-const PLACES=[[133,68,'Home village','Houses circle a pond.'],[77,71,'Small settlement','A ring of red roofs.'],[108,81,'Small settlement','A few houses near the fields.'],[99,73,'Fields','Golden crops.'],[210,62,'The World Tree','A vast tree in the Primeval Forest.']];
-const cv=$('vp').firstChild,cx=cv.getContext('2d'),mk=()=>Object.assign(document.createElement('canvas'),{width:296,height:148}),base=mk(),world=mk(),view={s:3,x:0,y:0},pts=new Map();let moved=0;
-const known=(x,y)=>S.explored.includes((y/8|0)*GW+(x/8|0));
-function compose(){const w=world.getContext('2d');
- for(let y=0;y<148;y+=2)for(let x=0;x<296;x+=2){w.fillStyle=['#dfe8ee','#cfdbe5','#eef3f6','#c3d1dd'][((Math.sin((x>>3)*12.9+(y>>2)*78.2)*437%4)+4)%4|0];w.fillRect(x,y,2,2)}
- S.explored.forEach(i=>{const x=i%GW*8,y=(i/GW|0)*8;w.drawImage(base,x,y,8,8,x,y,8,8)});draw()}
-function draw(){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
- view.s=Math.max(W/296,H/148,Math.min(10,view.s));view.x=Math.min(0,Math.max(W-296*view.s,view.x));view.y=Math.min(0,Math.max(H-148*view.s,view.y));
- cx.imageSmoothingEnabled=false;cx.drawImage(world,view.x,view.y,296*view.s,148*view.s);
- PLACES.filter(p=>known(p[0],p[1])).forEach(p=>{cx.fillStyle='#fff';cx.fillRect(view.x+p[0]*view.s-4,view.y+p[1]*view.s-4,8,8);cx.fillStyle='#C9785D';cx.fillRect(view.x+p[0]*view.s-2,view.y+p[1]*view.s-2,4,4)})}
-function zoom(k,px,py){const s=Math.max(2,Math.min(10,view.s*k)),f=s/view.s;view.x=px-(px-view.x)*f;view.y=py-(py-view.y)*f;view.s=s;draw()}
-const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,...at(e))};
-cv.onpointerdown=e=>{if(!pts.size)moved=0;pts.set(e.pointerId,at(e));cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const n=at(e);moved+=Math.hypot(n[0]-p[0],n[1]-p[1]);
- if(pts.size===1){view.x+=n[0]-p[0];view.y+=n[1]-p[1];draw()}else{const o=[...pts].find(([i])=>i!==e.pointerId)[1];moved+=20;zoom(Math.hypot(n[0]-o[0],n[1]-o[1])/(Math.hypot(p[0]-o[0],p[1]-o[1])||1),(n[0]+o[0])/2,(n[1]+o[1])/2)}pts.set(e.pointerId,n)};
-cv.onpointerup=e=>{pts.delete(e.pointerId);if(moved<8){const [a,b]=at(e),p=PLACES.find(p=>known(p[0],p[1])&&Math.hypot(view.x+p[0]*view.s-a,view.y+p[1]*view.s-b)<18);$('place').textContent=p?p[2]+': '+p[3]:'Nothing noted here.'}};
-cv.onpointercancel=e=>pts.delete(e.pointerId);
-function center(){view.s=4;view.x=cv.clientWidth/2-HOME[0]*4;view.y=cv.clientHeight/2-HOME[1]*4;draw()}
-const img=new Image();img.onload=()=>{const b=base.getContext('2d');b.drawImage(img,0,0,296,148);const d=b.getImageData(0,0,296,148);d.data.forEach((v,i)=>{if(i%4<3)d.data[i]=Math.min(255,Math.round(v/36)*36)});b.putImageData(d,0,0);compose();center()};img.src='map.jpg';
+$('earth').innerHTML=`<div id="clock" class="card"></div><div id="vp" aria-label="World map"></div><div id="atlas-controls"></div><small id="place">Drag, pinch or scroll the map. Tap a discovered place.</small><div id="atlas-regions"></div><div id="life"></div>`;
+// The atlas module owns map rendering and interaction. These stable hooks are
+// still used by rewards, family reincarnation, reset and navigation.
+const known=(x,y)=>atlasKnown(S,x,y);
+function compose(){window.LEWorldMap?.compose()}
+function draw(){window.LEWorldMap?.draw()}
+function center(){window.LEWorldMap?.center()}
 // daily actions: label, minutes, gain, npc, affinity, explore cells
 let ACTS=()=>age()<5?[['Rest',30,{}],['Cuddle with family',30,{Personality:1},'mum',3],['Look around',60,{Intelligence:1}],['Outing with family',60,{},'dad',3,3]]
  :[['Rest',30,{}],['Read a book',60,{Intelligence:1}],['Practise a skill',120,{Physical:1}],['Chat with family',30,{Social:1},'mum',3],['Take a walk',60,{},null,0,2],['Explore further',120,{},null,0,6]];
-function reveal(n){for(;n>0;n--){const f=[];for(let i=0;i<GW*19;i++)if(!S.explored.includes(i)&&[i%GW?i-1:-1,i%GW<GW-1?i+1:-1,i-GW,i+GW].some(j=>S.explored.includes(j))){f.push(i)}if(!f.length)return;const d=i=>Math.hypot(i%GW*8-HOME[0],(i/GW|0)*8-HOME[1]);f.sort((a,b)=>d(a)-d(b));S.explored.push(pick(f.slice(0,8)))}}
+function reveal(n){return atlasReveal(S,n)}
 function relate(id,aff){if(!id)return '';let met='';if(!S.known[id]){S.known[id]={a:Math.min(10,(S.renown||0)/50|0),t:10};met=` You met ${NPCS[id][0]}.`}const k=S.known[id];k.a=Math.max(0,Math.min(100,k.a+aff));k.t=Math.max(0,Math.min(100,k.t+(aff>0?1:-3)));return met}
 const gainIt=g=>{for(const a in g){const i=ATTR.indexOf(a);if(i>=0)S.attr[i]=Math.round((S.attr[i]+g[a])*1000)/1000}if(Object.keys(g).length&&S.people?.[S.me])S.people[S.me].attr=[...S.attr]};
 const doing=id=>{const h=new Date().getHours(),p=S.people?.[R(id)],job=p?.job||NPCS[R(id)]?.[1]||'';return p?.dead?'Has passed away':h<6||h>=22?'sleeping':job.includes('Baker')&&h<12?'baking':job.includes('Carpenter')&&h<17?'working wood':h<12?'busy with morning work':h<18?'out in the village':'at home'};

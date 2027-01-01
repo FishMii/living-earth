@@ -109,6 +109,7 @@ function heirs(){const down=ids=>ids.flatMap(i=>[i,...down(kids(i))]);for(const 
 nextLife=kind=>{const old=S,same=kind==='same';let pair;if(same){if(old.dead.natural!==true)return;pair=heirs();if(!pair){alert_('No living descendant couple can have a child yet. The line waits: keep watching, or be born into another family.');return}}
  else{pair=nativeParents()}
  const child=birth(pair[0].id,pair[1].id),renown=Object.values(old.points).reduce((a,b)=>a+b,0),keep={people:old.people,pn:old.pn,famlog:old.famlog,simYear:old.simYear,npcDie:old.npcDie,world0:old.world0,gen:old.gen+1,renown:same?renown:0,
+  explored:[...old.explored],worldMapVersion:old.worldMapVersion,worldMapLegacy:old.worldMapLegacy,
   history:[...old.history,{gen:old.gen,name:old.name,age:old.dead.age,cause:old.dead.cause,points:renown,log:old.log,notes:old.notes,family:same,id:old.me}]};
  newLife();upgrade();S.mind={};Object.assign(S,keep,{me:child.id,name:child.name,sex:child.sex==='F'?'Girl':'Boy',attr:[...child.attr],known:{},dieAt:keep.npcDie[child.id]});
  delete S.freshFamily;const m=pair[0],f=pair[1];S.slot={...old.slot,mum:m.id,dad:f.id,gran:m.m||f.m||'none'};if(same){const r=relations(child.id);note(`${old.name} is remembered; ${child.name} continues the family${r[old.me]?' as their '+relations(old.me)[child.id]?.toLowerCase():''}.`)}

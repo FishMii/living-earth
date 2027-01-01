@@ -81,7 +81,7 @@ function settleAction(stopped){
    if(t.cat&&fraction===1&&count<2){earn(t.cat,5);record.points=5;record.category=t.cat} else if(['Read a book','Practise a skill'].includes(t.label)&&fraction===1&&count<2){earn('Life deeds',2);record.points=2;record.category='Life deeds'}
    if(t.npc&&alive(t.npc)){const id=R(t.npc),before=S.known[id]||{a:0,t:0},a=before.a,b=before.t;
     const aff=Math.floor((t.aff||0)*fraction*(count===0?1:count===1?.5:count===2?.25:.05));if(aff){relate(t.npc,aff);record.person=NPCS[id][0];record.aff=S.known[id].a-a;record.trust=S.known[id].t-b}}
-   if(t.cells&&fraction===1){reveal(t.cells);record.cells=t.cells}
+   if(t.cells&&fraction===1){record.cells=reveal(t.cells)}
   }else{record.attrs={};record.xp=0;record.mood=null}
   S.actionHistory.push(record);S.task=null;S.result='';S.log.push(t.label+(fraction===1?' finished.':' stopped.'));
   // Task removal and all rewards are committed in one storage write.
