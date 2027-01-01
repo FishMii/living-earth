@@ -1,5 +1,6 @@
 #earth.page{background:var(--color-cream);color:var(--color-earth);text-align:left;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 24px}
 #earth p{color:var(--color-muted-text);margin:4px 0 10px}
+#atlas-panel{max-width:640px;margin:0 auto}
 #vp{position:relative;box-sizing:border-box;width:100%;max-width:640px;aspect-ratio:1/1;height:auto;min-height:0;margin:0 auto;border:3px solid var(--color-earth);border-radius:var(--radius-md);overflow:hidden;background:#253f4b;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;isolation:isolate}
 #vp:active{cursor:grabbing}#vp:focus-visible{outline:2px solid var(--color-forest);outline-offset:3px}
 #vp .atlas-stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;visibility:hidden;pointer-events:none}
@@ -21,6 +22,11 @@
 .atlas-legend{display:block;font-size:11px;color:var(--color-muted-text);margin-top:8px}
 
 #place{display:block;color:var(--color-muted-text);margin:6px 2px 12px}
+/* Portrait phones: the map is the first-screen hero. The map panel has a
+   stable viewport-based height; expanding region details never resizes it. */
+@media(max-width:600px) and (orientation:portrait){
+ #vp{aspect-ratio:auto;height:max(calc(100vw - 24px),calc(100dvh - 225px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
+}
 #life .btn{min-height:44px;margin:0 0 8px}#life .card .btn{margin-top:4px}
 textarea{width:100%;box-sizing:border-box;min-height:80px;font:16px var(--font-body);border:1px solid var(--color-sage);border-radius:var(--radius-md);padding:10px}
 progress{display:block;width:100%;height:10px;margin:8px 0;accent-color:var(--color-forest)}

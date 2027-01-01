@@ -240,6 +240,6 @@ function refreshCurrentScene(){
  cap.textContent=[r?.name||room,weather(),active?.phase==='event'?`Event: ${active.title} · ${active.label}`:active?.label||S.task?.label||'Daily life'].join(' · ');
  result.hidden=active?.phase!=='event';result.textContent=result.hidden?'':(active.result||'')+(active.related&&!active.target?' · '+(scenePresent(active.related,room)?'The other person is not participating; showing your reaction.':'The other person is not here; showing your reaction.'):'');return true
 }
-sceneNow=()=>{if(!$('scene'))$('vp').insertAdjacentHTML('beforebegin','<div id="scene"></div>');refreshCurrentScene()};
+sceneNow=()=>{if(!$('scene'))$('atlas-panel').insertAdjacentHTML('afterend','<div id="scene"></div>');refreshCurrentScene()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentScene();paint()}});
 render();refreshCurrentScene();paint();

@@ -75,7 +75,7 @@ function statusHTML(){const friends=Object.keys(S.known).filter(i=>!NPCS[i][3]&&
 function skillsHTML(){return '<h2>Attributes</h2>'+ATTR.map((a,i)=>meter(`${a} · Lv ${S.attr[i]/5|0}`,S.attr[i]%5/5,`${S.attr[i]} points · ${Math.round((5-S.attr[i]%5)*1000)/1000} to next level`)).join('')+
  '<h2>Skills</h2>'+(Object.entries(S.skills).map(([k,m])=>meter(`${k} · Lv ${m/300|0}`,m%300/300,`${Math.round(m/60*100)/100} h practised · ${Math.round((300-m%300)/60*100)/100} h to next level`)).join('')||'<div class="card">Finish an activity to start a skill.</div>')+
  '<h2>Other paths</h2><div class="card">Career, adventurer rank, family standing and political standing: not available yet.</div>'}
-$('earth').innerHTML=`<div id="clock" class="card"></div><div id="vp" aria-label="World map"></div><div id="atlas-controls"></div><small id="place">Drag, pinch or scroll the map. Tap a discovered place.</small><div id="atlas-regions"></div><div id="life"></div>`;
+$('earth').innerHTML=`<div id="atlas-panel"><div id="vp" aria-label="World map"></div><div id="atlas-controls"></div><small id="place">Drag, pinch or scroll the map. Tap a discovered place.</small><div id="atlas-regions"></div></div><div id="scene"></div><div id="clock" class="card"></div><div id="life"></div>`;
 // The atlas module owns map rendering and interaction. These stable hooks are
 // still used by rewards, family reincarnation, reset and navigation.
 const known=(x,y)=>atlasKnown(S,x,y);

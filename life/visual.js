@@ -64,7 +64,7 @@ let frame=0;const paint=(force=true)=>{frame++;document.querySelectorAll('canvas
  if(!force){const page=c.closest('.page');if(page&&!page.classList.contains('on'))return;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.width===0)return}
  draw_(c,c.dataset.place,c.dataset.who.split(',').filter(i=>S.people?.[i]),typeof animationEnabled==='function'&&!animationEnabled()?0:frame)
 })};
-function sceneNow(){if(!$('scene'))$('vp').insertAdjacentHTML('beforebegin','<div id="scene"></div>');const [place,who]=current();
+function sceneNow(){if(!$('scene'))$('atlas-panel').insertAdjacentHTML('afterend','<div id="scene"></div>');const [place,who]=current();
  $('scene').innerHTML='<h2>Current Scene</h2>'+canvas(place,who)+`<small>${place[0].toUpperCase()+place.slice(1)} · ${weather()} · ${S.task?S.task.label:'Daily life'}</small>`}
 const world0_=world_;world_=()=>{world0_();sceneNow();
  if(S.dead)$('life').insertAdjacentHTML('afterbegin',canvas('field',[S.me]));
