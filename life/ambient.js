@@ -42,16 +42,16 @@ function ambientNPCState(id,now=Date.now()){
  if(arrival){
   if(now<arrival.end)return {location:arrival.from,activity:'walk',busy:true,movingTo:arrival.to,eta:arrival.end};
   if(now<arrival.end+14000)return {location:arrival.to,activity:arrival.activity||'care',busy:false,arrived:true,start:arrival.end};
-  delete p.ambientArrival;
  }
  const response=p.ambientResponse;
- if(response&&response.until>now&&response.room)return {location:response.room,activity:response.activity||'talk',busy:false,response:true,start:response.start||now};
+ if(response&&response.until>now&&response.room)return {location:response.room,activity:response.activity||'talk',busy:response.busy??['work','bake','study'].includes(response.activity),sleeping:!!response.sleeping,response:true,start:response.start||now};
+ if(!ambientFamilyIds().includes(id))return {location:'outside:village',activity:'away',busy:true};
  const rawHour=new Date(now).getHours(),offset=ambientHash(id)%3,h=(rawHour+offset)%24,ageNow=Math.floor(Math.max(0,worldYears()-p.born)),job=(p.job||NPCS[id]?.[1]||'').toLowerCase();
  const has=id=>ambientRoomExists(id);
  const choose=(room,outside,activity,busy=false)=>({location:has(room)?room:ambientOutside(outside),activity,busy});
  const playerInfant=age()<3,isMother=id===mother,isFather=id===father,isGrandparent=ageNow>=60;
  // Night routine: family members settle into the household's sleeping area.
- if(h>=22||h<6)return choose('bedroom','village','rest',false);
+ if(h>=22||h<6)return {...choose('bedroom','village','rest',false),sleeping:true};
  // A parent stays close to an infant for part of the morning.
  if(isMother&&playerInfant&&h>=6&&h<9)return choose('bedroom','village','care',false);
  if(h>=17&&h<22){
@@ -92,6 +92,7 @@ function ambientNPCState(id,now=Date.now()){
 }
 function ambientNPCStateText(id,state=ambientNPCState(id)){
  const name=ambientName(id),room=state.location;
+ if(state.activity==='dead')return `${name} has passed away`;
  if(state.movingTo)return `${name} is on the way`;
  if(room.startsWith('outside:')){
   const place=room.slice(8),words={market:'at the market',field:'at the field',workshop:'at the workshop',school:'at school',village:'in the village'};
@@ -125,8 +126,14 @@ function ambientActorState(id){
  else if(state.activity==='walk')kind='observe';
  return {kind,actor:id,target:null,phase:'ambient',start:state.start||0,activity:state.activity}
 }
+function ambientTrackedIds(){
+ const family=ambientFamilyIds(),now=Date.now();
+ const visitors=Object.values(S.people||{}).filter(p=>p.id!==S.me&&!p.dead&&!family.includes(p.id)&&
+  ((p.ambientResponse?.until>now&&envRoom(p.ambientResponse.room))||(p.ambientArrival?.end+14000>now&&envRoom(p.ambientArrival.to)))).map(p=>p.id);
+ return [...new Set([...family,...visitors])]
+}
 function ambientPresentInRoom(roomId=environmentCurrentRoom()){
- return ambientFamilyIds().filter(id=>ambientNPCState(id).location===roomId)
+ return ambientTrackedIds().filter(id=>{const s=ambientNPCState(id);return s.location===roomId&&!s.movingTo})
 }
 const ambientEnvPresentBase=envPresentNPCs;
 envPresentNPCs=(roomId=environmentCurrentRoom())=>ambientPresentInRoom(roomId);
@@ -154,7 +161,7 @@ function ambientChoicesForPlayer(){
  const mState=mother?ambientNPCState(mother):null,fState=father?ambientNPCState(father):null;
  if(age()<3){
   if(mother&&present.includes(mother)){
-   if(mState?.busy)add(`Watch ${ambientName(mother)}`,'Observe family',5,{Intelligence:.05},mother,0);
+   if(mState?.busy||mState?.sleeping)add(`Watch ${ambientName(mother)}`,'Observe family',5,{Intelligence:.05},mother,0);
    else{
     add(`Reach for ${ambientName(mother)}`,'Reach for mother',8,{Social:.1},mother,1);
     add(`Smile at ${ambientName(mother)}`,'Smile at family',3,{Social:.05},mother,1);
@@ -164,7 +171,7 @@ function ambientChoicesForPlayer(){
    add('Call for mother','Call for mother',10,{Social:.1},mother,0);
   }
   if(father&&present.includes(father)){
-   if(fState?.busy)add(`Watch ${ambientName(father)}`,'Observe family',5,{Intelligence:.05},father,0);
+   if(fState?.busy||fState?.sleeping)add(`Watch ${ambientName(father)}`,'Observe family',5,{Intelligence:.05},father,0);
    else add(`Reach for ${ambientName(father)}`,'Reach for father',8,{Social:.1},father,1);
   }else if(father&&fState&&!fState.movingTo&&S.environment.rooms.some(r=>r.id===fState.location)&&!out.some(x=>x.action[0]==='Call for father')){
    add('Call for father','Call for father',10,{Social:.1},father,0);
@@ -175,23 +182,24 @@ function ambientChoicesForPlayer(){
  }else{
   for(const id of present.slice(0,4)){
    const state=ambientNPCState(id),name=ambientName(id);
-   if(state.busy)add(`Observe ${name}`,'Observe family',8,{Intelligence:.1},id,0);
+   if(state.busy||state.sleeping)add(`Observe ${name}`,'Observe family',8,{Intelligence:.1},id,0);
    else add(`Talk with ${name}`,'Talk with family',12,{Social:.1},id,1);
-   if(age()<18)add(`Play with ${name}`,'Play with family',15,{Social:.1,Physical:.1},id,1);
-   if(!state.busy)add(`Ask ${name} for help`,'Ask for help',10,{Intelligence:.05},id,1);
+   if(age()<18&&!state.busy&&!state.sleeping)add(`Play with ${name}`,'Play with family',15,{Social:.1,Physical:.1},id,1);
+   if(!state.busy&&!state.sleeping)add(`Ask ${name} for help`,'Ask for help',10,{Intelligence:.05},id,1);
   }
   if(present.length)add('Observe family','Observe family',8,{Intelligence:.1},present[0],0);
   if(!present.length)add('Wait quietly','Wait quietly',20,{Personality:.1},null,0);
  }
- return out.slice(0,6)
+ const valid=typeof actionAvailability==='function'?out.map(c=>({c,plan:actionAvailability(c.action,{source:'ambient'})})).filter(x=>x.plan.ok).map(x=>({...x.c,action:x.plan.action})):out;
+ return valid.slice(0,6)
 }
 function ambientEscape(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function ambientRenderDailyLife(){
- const cards=[...$('life').querySelectorAll('.card')],card=cards.find(c=>c.querySelector('b')?.textContent.trim()==='Daily life');
+ const card=$('life').querySelector('[data-daily-life]')||[...$('life').querySelectorAll('.card')].find(c=>c.querySelector('b')?.textContent.trim()==='Daily life');
  if(!card)return;
- const room=environmentActionRoomName(),present=ambientPresentInRoom(),family=ambientFamilyIds(),p=ambientPlayer();
+ const room=environmentActionRoomName(),present=ambientPresentInRoom(),family=ambientTrackedIds(),p=ambientPlayer();
  const status=family.map(id=>({id,state:ambientNPCState(id)}));
- const nearby=status.filter(x=>x.state.location===environmentCurrentRoom());
+ const nearby=status.filter(x=>present.includes(x.id));
  const away=status.filter(x=>x.state.location.startsWith('outside:'));
  let description;
  if(S.task?.type==='move')description=`You are moving toward ${envRoom(S.task.targetRoom)?.name||'another room'}.`;
@@ -213,18 +221,26 @@ const ambientBaseCurrent=current;
 current=()=>{
  const [place]=ambientBaseCurrent(),room=environmentCurrentRoom();
  const people=[S.me,...ambientPresentInRoom(room)];
- if(S.task?.npc&&ambientNPCState(R(S.task.npc)).location===room&&!people.includes(R(S.task.npc)))people.push(R(S.task.npc));
+ if(S.task?.npc){const id=R(S.task.npc),s=ambientNPCState(id);if(s.location===room&&!s.movingTo&&!people.includes(id))people.push(id)}
  return [place,people]
 };
 function ambientAfterAction(task,record){
  if(!task||!record||record.fraction<.25)return;
- const id=task.npc,p=S.people?.[id],now=Date.now(),room=environmentCurrentRoom();
+ const id=R(task.npc),p=S.people?.[id],now=Date.now(),room=environmentCurrentRoom();
  if(task.label==='Call for mother'||task.label==='Call for father'){
-  if(p){const state=ambientNPCState(id);p.ambientArrival={from:state.location,to:room,start:now,end:now+12000,activity:'care'};p.log??=[];p.log.push(`${p.name} was called by ${S.name}.`);record.response=`${p.name} is on the way`;save()}
+  if(p&&record.fraction===1){
+   const state=ambientNPCState(id);
+   if(envRoom(state.location)&&!state.movingTo&&!state.busy&&!state.sleeping){
+    if(state.location!==room){p.ambientArrival={from:state.location,to:room,start:now,end:now+12000,activity:'care'};record.response=`${p.name} is on the way`}
+    else{p.ambientResponse={room,activity:'care',until:now+14000,start:now,response:'friendly'};record.response='friendly'}
+    p.log??=[];p.log.push(`${p.name} was called by ${S.name}.`);save()
+   }else{record.response='declined';save()}
+  }
   return
  }
- if(id&&p&&task.label!=='Observe family'&&ambientNPCState(id).location===room){
-  const busy=ambientNPCState(id).busy,aff=S.known[id]?.a||0;
+ if(id&&p&&!['Observe family','Listen to a voice'].includes(task.label)&&ambientPresentInRoom(room).includes(id)){
+  const state=ambientNPCState(id),busy=state.busy||state.sleeping,aff=S.known[id]?.a||0;
+  if(busy){record.response='brief';save();return}
   const warm=aff>=30||/gentle|affectionate|generous|cheerful/i.test(p.trait||'');
   const reserved=/shy|quiet|stubborn/i.test(p.trait||''),refused=task.label==='Ask for help'&&/stubborn|strict/i.test(p.trait||'')&&aff<30;
   const activity=refused||reserved?'rest':age()<3?'care':'talk',response=refused?'declined':busy?'brief':warm?'warm':reserved?'reserved':'friendly';
@@ -236,7 +252,7 @@ function ambientAfterAction(task,record){
 const ambientBaseSettle=settleAction;
 settleAction=stopped=>{
  const t=S.task,ok=ambientBaseSettle(stopped);
- if(ok&&t)ambientAfterAction(t,S.actionHistory?.at(-1));
+ if(ok&&t&&t.type!=='move')ambientAfterAction(t,S.actionHistory?.at(-1));
  return ok
 };
 $('earth').addEventListener('click',e=>{
@@ -245,13 +261,11 @@ $('earth').addEventListener('click',e=>{
  beginDailyActionData(a.action)
 });
 function ambientSceneSignature(){
- return ambientFamilyIds().map(id=>{const s=ambientNPCState(id);return `${id}:${s.location}:${s.activity}:${s.response?'r':''}:${s.movingTo||''}`}).join('|')
+ return ambientTrackedIds().map(id=>{const s=ambientNPCState(id);return `${id}:${s.location}:${s.activity}:${s.busy?'busy':'free'}:${s.sleeping?'sleep':'awake'}:${s.response?'r':''}:${s.movingTo||''}`}).join('|')
 }
 let lastAmbientSignature='';
 function ambientUpdateLoop(){
- if(S.task?.type!=='move'&&S.task?.npc&&!S.task.label.startsWith('Call for ')&&ambientNPCState(R(S.task.npc)).location!==environmentCurrentRoom()){
-  settleAction(true);S.result='The family member had to leave. The action was settled using its completed progress.';save();render();return
- }
+ if(typeof availabilityMaintainTask==='function')availabilityMaintainTask();
  const now=Date.now();let savedStateChanged=false;
  for(const id of ambientFamilyIds()){
   const p=S.people[id],state=ambientNPCState(id,now),next={location:state.location,activity:state.activity,busy:!!state.busy,updatedAt:now};
@@ -260,7 +274,8 @@ function ambientUpdateLoop(){
  }
  if(savedStateChanged)save();
  const signature=ambientSceneSignature();
- if(signature!==lastAmbientSignature){lastAmbientSignature=signature;ambientRenderDailyLife();if($('scene'))sceneNow()}
+ if(signature!==lastAmbientSignature){lastAmbientSignature=signature;if(typeof availabilityRefresh!=='function'){ambientRenderDailyLife();if($('scene'))sceneNow()}}
+ if(typeof availabilityRefresh==='function')availabilityRefresh()
 }
 setInterval(ambientUpdateLoop,1000);
 const ambientBaseDraw=draw_;

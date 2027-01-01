@@ -19,14 +19,26 @@ const EVENTS=[
 [9,15,'A hurt bird','You and Finn find a bird with a bad wing.',[['Care for it',4,{Personality:2},'finn',14,'Weeks later, it flies.'],['Fetch an adult',1,{Social:1},'gran',6,'Gran shows you what to do.']]],
 [0,15,'An ordinary season','Days pass at home.',[['Help the family',4,{Physical:1},'dad',5,'Dad nods at your work.'],['Wander and think',4,{Intelligence:1},null,0,'You notice small changes.']]]];
 const actionTimeLabel=min=>min<1?`${Math.max(1,Math.round(min*60))} sec`:min<60?`${min} min`:`${min/60} h`;
+let dailyActionSnapshot=[];
 function beginDailyActionData(a,afterMove=false){
- if(!a||S.dead||S.task)return false;
- if(!afterMove&&typeof environmentPrepareAction==='function'){
+ if(typeof actionAvailability==='function'){
+  const plan=actionAvailability(a,{afterMove});
+  if(!plan.ok)return availabilityReject(plan.reason);
+  a=plan.action;
+  if(plan.room!==environmentCurrentRoom()){
+   const moved=envMoveTo(plan.room,a,true);
+   if(moved!==true)return availabilityReject('That room is not reachable.');
+   if(!save()){S.task=null;return availabilityReject('Could not save this action. Please free storage and try again.')}
+   availabilityClearNotice();render();tick();environmentFocusScene();return true
+  }
+ }else if(!a||S.dead||S.task)return false;
+ if(typeof actionAvailability!=='function'&&!afterMove&&typeof environmentPrepareAction==='function'){
   const prepared=environmentPrepareAction(a);if(prepared==='blocked')return false;
   if(prepared){if(!save()){S.task=null;S.result='Could not save this action. Please free storage and try again.';render();return false}render();tick();if(!afterMove&&typeof environmentFocusScene==='function')environmentFocusScene();return true}
  }
  const [label,min,gain,npc,aff,cells,trait,cat]=a,start=Date.now(),duration=min*MIN;
- S.task={label,gain,npc,aff,cells,trait,cat,start,duration,end:start+duration,objectId:a[8]||null,roomId:typeof environmentCurrentRoom==='function'?environmentCurrentRoom():null,animalId:a[9]||null};
+ S.task={label,gain,npc,aff,cells,trait,cat,start,duration,end:start+duration,objectId:a[8]||null,roomId:typeof environmentCurrentRoom==='function'?environmentCurrentRoom():null,animalId:a[9]||null,availability:a[10]||null};
+ if(typeof availabilityClearNotice==='function')availabilityClearNotice();
  S.result='';if(!save()){S.task=null;S.result='Could not save this action. Please free storage and try again.';render();return false}render();tick();if(typeof actionFeedback==='function')actionFeedback(label,npc,'start');
  if(!afterMove&&typeof environmentFocusScene==='function')environmentFocusScene();return true
 }
@@ -94,23 +106,24 @@ const doing=id=>{const h=new Date().getHours(),p=S.people?.[R(id)],job=p?.job||N
 const seasonName=m=>['Winter','Spring','Summer','Autumn'][(m+1)%12/3|0];
 function clock(){const d=new Date();$('clock').innerHTML=`<b>${d.toLocaleDateString(document.documentElement.lang==='zh-CN'?'zh-CN':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><br><span>${d.toLocaleTimeString(document.documentElement.lang==='zh-CN'?'zh-CN':'en-GB')}</span> · ${seasonName(d.getMonth())}<br><small>${S.name} · Human ${S.sex} · age ${age()}</small>`}
 function world_(){const h=new Date().getHours(),night=h<6||h>=22,t=S.task,list=ACTS();
+ dailyActionSnapshot=list.map(a=>JSON.parse(JSON.stringify(a)));
  const state=t?(t.type==='move'?`You are moving: ${t.label}.`:`You are busy: ${t.label.toLowerCase()}.`):night?'The house is quiet. You are resting in bed.':h<12?(age()<5?'Morning light falls on your blanket while your mother works.':'You sit by the window and watch the village wake.'):h<18?(age()<5?'You watch the people moving around the house.':'The afternoon is calm. You are at home, thinking.'):'The family gathers as the evening cools.';
  $('life').innerHTML=S.pending.map(i=>{const e=EVENTS[i];return `<div class="card"><small>Event</small><br><b>${e[2]}</b><p>${e[3]}</p>${e[4].map((c,j)=>`<button class="btn secondary" data-e="${i}" data-c="${j}">${c[0]}</button>`).join('')}</div>`}).join('')+
- `<div class="card"><b>Daily life</b><p>${state}</p><small>Mood: ${S.mood} · Body: ${night?'Sleepy':'Well'} · Place: ${typeof environmentActionRoomName==='function'?environmentActionRoomName():'Home village'}<br>${NPCS[R('mum')]?.[0]||'Your mother'} is ${doing('mum')}; ${NPCS[R('dad')]?.[0]||'your father'} is ${doing('dad')}.</small>${S.result?`<p>${S.result}</p>`:''}</div>`+
- (t?`<div class="card"><b>${t.label}</b><p id="left"></p><button class="btn secondary" id="stop">Stop action</button></div>`:'<h2>What will you do?</h2>'+list.map((a,i)=>`<button class="btn secondary" data-a="${i}">${a[0]} · ${actionTimeLabel(a[1])}</button>`).join(''))}
+ `<div class="card" data-daily-life><b>Daily life</b><p>${state}</p><small>Mood: ${S.mood} · Body: ${night?'Sleepy':'Well'} · Place: ${typeof environmentActionRoomName==='function'?environmentActionRoomName():'Home village'}<br>${NPCS[R('mum')]?.[0]||'Your mother'} is ${doing('mum')}; ${NPCS[R('dad')]?.[0]||'your father'} is ${doing('dad')}.</small>${S.result?`<p>${S.result}</p>`:''}</div>`+
+ (t?`<div class="card"><b>${t.label}</b><p id="left"></p><button class="btn secondary" id="stop">Stop action</button></div>`:'<h2>What will you do?</h2>'+list.map((a,i)=>`<button class="btn secondary" data-a="${i}">${a[0]} · ${actionTimeLabel(a[1])}${typeof availabilityRouteCaption==='function'?availabilityRouteCaption(a):''}</button>`).join(''))}
 function people(){
  $('index').innerHTML=`<h1>People</h1><p>Those you have met.</p>`+Object.keys(S.known).map(person).join('');
  $('groups').innerHTML=`<h1>Groups</h1><p>Your circles.</p><div class="cards">`+Object.entries(groups()).map(([g,l],i)=>`<button class="group" data-g="${g}"><span class="cover" style="background:${['#C9785D','#3E7C72','#6F9A55'][i]}">${g[0]}</span><b>${g}</b><small>${l.length} people</small></button>`).join('')+'</div>';
  $('profile').innerHTML=`<h1>${S.name}</h1><p>Human ${S.sex} · age ${age()}</p><div id="grow">${growth(years())}</div>${statusHTML()}${skillsHTML()}<h2>Life story</h2>${S.log.slice(-12).reverse().map(l=>`<div class="card">${l}</div>`).join('')}<button class="btn secondary" id="reset">Start a new life</button>`}
 let render=()=>{world_();people();clock()};
 function tick(){const now=Date.now(),t=S.task;let changed=false;clock();if($('grow'))$('grow').innerHTML=growth(years());if(S.lastAge!==age()){S.lastAge=age();changed=true}
- if(t&&now>=t.end&&typeof settleAction==='function'){changed=settleAction(false)||changed}
+ if(t&&now>=t.end&&typeof settleAction==='function'&&typeof actionAvailability==='function'){changed=settleAction(false)||changed}
  if(!S.dead&&typeof alive==='function'&&now>=S.next){const pool=EVENTS.map((e,i)=>i).filter(i=>age()>=EVENTS[i][0]&&age()<=EVENTS[i][1]&&!S.pending.includes(i)&&EVENTS[i][4].every(c=>!c[3]||alive(c[3]))&&now-(S.seen[i]||0)>864e5);if(pool.length&&S.pending.length<3){S.pending.push(pick(pool));changed=true}S.next=now+rnd(15,45)*MIN;save()}
  if(changed){save();render()}
  if(S.task&&$('left')){const s=Math.ceil((S.task.end-now)/1000);$('left').textContent=`Time left: ${s/3600|0}h ${s%3600/60|0}m ${s%60}s`}}
 $('earth').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.e){if(S.dead||!S.pending.includes(+b.dataset.e))return;const ev=EVENTS[b.dataset.e],[label,,gain,id,aff,res]=ev[4][b.dataset.c];gainIt(gain);if(aff>0)earn(id==='bram'||id==='mira'?'Work':'Community',5);S.result=res+relate(id,aff);S.mood=aff<0?'Uneasy':'Content';S.pending=S.pending.filter(i=>i!=b.dataset.e);S.seen[b.dataset.e]=Date.now();S.log.push(`Age ${age()}: ${ev[2]}. ${res}`);if(typeof actionFeedback==='function')actionFeedback(label,id,'event',{place:typeof eventPlace==='function'?eventPlace(ev):null})}
- else if(b.dataset.a){const a=ACTS()[Number(b.dataset.a)];beginDailyActionData(a);return}
+ else if(b.dataset.a){const a=dailyActionSnapshot[Number(b.dataset.a)];beginDailyActionData(a);return}
  else if(b.id==='stop'){settleAction(true);}else return;save();render();tick()});
 $('index').onclick=e=>{const b=e.target.closest('[data-n]');if(b)detail(b.dataset.n)};
 $('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,s=openSheet(g,groups()[g].map(person).join('')||'<p>Nobody yet.</p>');s.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>detail(x.dataset.n))};

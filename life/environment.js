@@ -142,10 +142,10 @@ function envRevealRoom(id){
  const next=(r.objects||[]).find(o=>!k.discoveredObjects.includes(o.id));if(next)envDiscoverObject(r,next);
  k.travelLog.push({room:id,time:Date.now()});S.environment.history.push({character:S.me,room:id,time:Date.now()});
 }
-function envBFS(from,to){
+function envBFS(from,to,allowed=null){
  const queue=[[from]],seen=new Set([from]);
  while(queue.length){const path=queue.shift(),last=path.at(-1);if(last===to)return path;
-  const r=envRoom(last);for(const n of r?.links||[])if(!seen.has(n)){seen.add(n);queue.push([...path,n])}}
+  const r=envRoom(last);for(const n of r?.links||[])if(!seen.has(n)&&(!allowed||allowed.has(n))){seen.add(n);queue.push([...path,n])}}
  return null
 }
 function envMoveSeconds(){
@@ -153,12 +153,20 @@ function envMoveSeconds(){
 }
 function envMoveTo(target,pendingAction=null,allowRoute=false){
  envEnsure();const k=envState(),from=k.currentRoom;
+ if(typeof availabilityMovePlan==='function'){
+  const plan=availabilityMovePlan(target,{frontier:!pendingAction&&!allowRoute});
+  if(!plan.ok){if(!pendingAction)availabilityReject(plan.reason);return 'blocked'}
+  if(target===from)return true;
+  const seconds=envMoveSeconds()*1000,now=Date.now();
+  S.task={type:'move',label:`Walk to ${envRoom(target).name}`,start:now,duration:seconds,end:now+seconds,segmentStart:now,segmentDuration:seconds,route:plan.path,routeIndex:1,targetRoom:target,pendingAction:pendingAction?JSON.parse(JSON.stringify(pendingAction)):null};
+  if(typeof availabilityClearNotice==='function')availabilityClearNotice();
+  return true
+ }
  if(target===from){if(pendingAction)beginDailyActionData(pendingAction,true);return true}
- if(S.task)return false;
  if(S.task)return false;
  const room=envRoom(target);if(!room)return false;
  if(age()<3){openSheet(envTr('Environment'),`<p>${envTr('You need to be older to move independently.')}</p>`);return 'blocked'}
- if(!allowRoute&&!envRoomDiscovered(target)&&!envAdjacentKnown(target)){openSheet(envTr('Environment'),`<p>${envTr('Unexplored area')}</p>`);return true}
+ if(!allowRoute&&!envRoomDiscovered(target)&&!envAdjacentKnown(target)){openSheet(envTr('Environment'),`<p>${envTr('Unexplored area')}</p>`);return 'blocked'}
  const path=envBFS(from,target);if(!path||path.length<2)return false;
  const seconds=envMoveSeconds()*1000,now=Date.now();
  S.task={type:'move',label:`Walk to ${room.name}`,start:now,duration:seconds,end:now+seconds,segmentStart:now,segmentDuration:seconds,route:path,routeIndex:1,targetRoom:target,pendingAction:pendingAction?JSON.parse(JSON.stringify(pendingAction)):null};
@@ -168,7 +176,11 @@ function envCompleteMove(stopped){
  const t=S.task;if(!t||t.type!=='move')return false;
  if(stopped){S.environment.history.push({character:S.me,from:envState().currentRoom,to:t.targetRoom,time:Date.now(),cancelled:true});S.task=null;save();render();return true}
  const now=Date.now();if(now<t.end)return false;
- const roomId=t.route[t.routeIndex];envState().currentRoom=roomId;envRevealRoom(roomId);
+ const roomId=t.route[t.routeIndex],from=environmentCurrentRoom();
+ if(!envRoom(roomId)||!envRoom(from)?.links.includes(roomId)){
+  S.task=null;save();if(typeof availabilityReject==='function')availabilityReject('That room is not reachable.');render();return true
+ }
+ envState().currentRoom=roomId;envRevealRoom(roomId);
  if(t.routeIndex<t.route.length-1){
   t.routeIndex++;t.segmentStart=now;t.start=now;t.end=now+t.segmentDuration;t.duration=t.segmentDuration;
   save();render();return true
@@ -192,7 +204,7 @@ function envActionRoom(label){
  'Village work':'workroom','Serve the community':'livingroom','Visit friends':'livingroom','Time with family':'livingroom',
  'Travel and explore':'garden','Manage family matters':'livingroom','Teach the young':'livingroom','Advise neighbours':'livingroom',
  'Walk the land':'garden','Tell family stories':'livingroom','Reflect on your life':'bedroom','Rest in the sun':'garden',
- 'Sit with old friends':'livingroom','Rest':'bedroom','Cuddle with family':'bedroom','Look around':'current',
+ 'Sit with old friends':'livingroom','Rest':'bedroom','Cuddle with family':'bedroom','Look around':'current','Look Around':'current',
  'Wave':'livingroom','Stretch':'current','Clap':'livingroom','Laugh':'current','Say Hello':'livingroom',
  'Pick Up':'current','Touch':'current','Pet':'current','Read a book':'current','Chat with family':'livingroom',
  'Prepare a meal':'kitchen','Eat a meal':'kitchen','Wash':'bathroom','Observe plants':'garden'
@@ -231,22 +243,22 @@ function envObjectById(id){
  return null
 }
 function envRoomObjects(roomId){
- const k=envState(),r=envRoom(roomId);return (r?.objects||[]).filter(o=>k.discoveredObjects.includes(o.id)&&!o.pickedBy)
+ const k=envState(),r=envRoom(roomId);return (r?.objects||[]).filter(o=>k.discoveredObjects.includes(o.id)&&!o.pickedBy&&(o.kind!=='animal'||S.environment.animals.some(a=>a.id===(o.animalId||o.id)&&a.room===roomId)))
 }
 function envMakeAction(label,seconds,gain,npc=null,aff=0,objectId=null,animalId=null){
  const a=[label,seconds/60,gain||{},npc,aff,0,null,null,objectId,animalId];return a
 }
 function envShortActions(){
- envEnsure();const room=environmentCurrentRoom(),objects=envRoomObjects(room),npc=envPresentNPCs()[0];
- const add=[],has=label=>ACTS_BASE_LABELS.has(label),socialNpc=envPresentNPCs('livingroom')[0];
- add.push(envMakeAction('Smile',3,{Social:1},envPresentNPCs(room)[0]||null,1));
+ envEnsure();const room=environmentCurrentRoom(),objects=envRoomObjects(room),npc=envPresentNPCs().find(id=>typeof ambientNPCState!=='function'||(!ambientNPCState(id).busy&&!ambientNPCState(id).sleeping));
+ const add=[],has=label=>ACTS_BASE_LABELS.has(label),socialNpc=npc;
+ add.push(envMakeAction('Smile',3,{Social:1},npc||null,npc?1:0));
  add.push(envMakeAction('Look Around',5,{Intelligence:1}));
  add.push(envMakeAction('Stretch',5,{Physical:1}));
  add.push(envMakeAction('Clap',3,{Physical:.5,Social:.5},npc,1));
  add.push(envMakeAction('Laugh',4,{Personality:.5,Social:.5},npc,1));
  if(age()>=3&&socialNpc){add.push(envMakeAction('Wave',10,{Social:1},socialNpc,1));add.push(envMakeAction('Say Hello',12,{Social:1},socialNpc,2))}
- if(age()>=1){const pickable=objects.find(o=>o.pickable);if(pickable)add.push(envMakeAction('Pick Up',8,{Physical:.5},null,0,pickable.id));
-  const touchable=objects.find(o=>!o.animalId);if(touchable)add.push(envMakeAction('Touch',3,{Intelligence:.5},null,0,touchable.id))}
+ if(age()>=1){const pickable=objects.find(o=>o.pickable&&(age()>=3||['toy','book'].includes(o.kind)));if(pickable)add.push(envMakeAction('Pick Up',8,{Physical:.5},null,0,pickable.id));
+  const touchable=objects.find(o=>!o.animalId&&(age()>=3||['toy','book','bed'].includes(o.kind)));if(touchable)add.push(envMakeAction('Touch',3,{Intelligence:.5},null,0,touchable.id))}
  const animal=envAnimalInRoom(room);if(age()>=3&&animal)add.push(envMakeAction('Pet',12,{Social:1},null,0,null,animal.id));
  return add.filter(a=>a[0]==='Smile'||!has(a[0]))
 }
@@ -255,9 +267,9 @@ ACTS=()=>{const base=ACTS_BASE(),short=envShortActions();return [...base.filter(
 function envActionAvailableInRoom(label,roomId){return envActionRoom(label)===roomId||envActionRoom(label)==='current'}
 function envObjectActions(o){
  const id=o.id,actions=[];
- if(o.kind==='bed'){actions.push(envMakeAction('Rest',15,{Personality:.2}));}
+ if(o.kind==='bed'){actions.push(envMakeAction('Rest',15,{Personality:.2},null,0,id));}
  if(o.kind==='book')actions.push(envMakeAction('Read a book',30,{Intelligence:1},null,0,id));
- if(o.kind==='sofa')actions.push(envMakeAction('Chat with family',15,{Social:.5},envPresentNPCs()[0],1,id));
+ if(o.kind==='sofa')actions.push(envMakeAction('Chat with family',15,{Social:.5},envPresentNPCs().find(id=>typeof ambientNPCState!=='function'||(!ambientNPCState(id).busy&&!ambientNPCState(id).sleeping))||null,1,id));
  if(o.kind==='hearth')actions.push(envMakeAction('Prepare a meal',30,{Physical:.5},null,0,id));
  if(o.kind==='table')actions.push(envMakeAction('Eat a meal',15,{Personality:.2},null,0,id));
  if(o.kind==='basin'||o.kind==='tub')actions.push(envMakeAction('Wash',10,{Personality:.2},null,0,id));
@@ -268,7 +280,7 @@ function envObjectActions(o){
  if(o.kind==='animal')actions.push(envMakeAction('Pet',12,{Social:1},null,0,null,o.animalId||o.id));
  if(o.pickable&&!o.pickedBy)actions.push(envMakeAction('Pick Up',8,{Physical:.5},null,0,id));
  if(o.kind!=='animal')actions.push(envMakeAction('Touch',3,{Intelligence:.5},null,0,id));
- return actions
+ return typeof availabilityFilter==='function'?availabilityFilter(actions,'object'):actions
 }
 function environmentOnActionComplete(t,record){
  if(!record)return;
@@ -292,14 +304,15 @@ function environmentOnActionComplete(t,record){
 function environmentRender(){
  envEnsure();const page=$('environment');if(!page)return;
  const k=envState(),current=envRoom(k.currentRoom),explored=S.environment.rooms.filter(r=>k.explored.includes(r.id));
- const neighbors=S.environment.rooms.filter(r=>!k.explored.includes(r.id)&&envAdjacentKnown(r.id));
+ const neighbors=S.environment.rooms.filter(r=>!k.explored.includes(r.id)&&envAdjacentKnown(r.id)&&(typeof availabilityMovePlan!=='function'||availabilityMovePlan(r.id,{frontier:true}).ok));
  const objects=envRoomObjects(k.currentRoom),moving=S.task?.type==='move';
+ const canMove=id=>typeof availabilityMovePlan!=='function'||availabilityMovePlan(id,{frontier:true}).ok;
  page.innerHTML=`<header class="env-header"><div><h1>${envTr('Environment')}</h1><p>${envTr('Household environment')} · ${envTr(S.environment.houseType)}</p></div><span class="env-chip">${explored.length}/${S.environment.rooms.length}</span></header>
  <div class="env-card"><b>${envTr('Current location')}: ${envTr(current?.name||'Bedroom')}</b><small>${envTr('You are here')} · ${S.task?envTr(S.task.label):envTr('Daily life')}</small>
  <canvas id="env-map" width="480" height="270" role="img" aria-label="Environment floor plan"></canvas>
  <div class="env-progress"><span>${envTr('Exploration progress')}</span><b>${Math.round(explored.length/S.environment.rooms.length*100)}%</b></div>
  <div class="env-progress-track"><i style="width:${explored.length/S.environment.rooms.length*100}%"></i></div></div>
- <h2>${envTr('Discovered rooms')}</h2><div class="env-room-list">${explored.map(r=>`<button class="env-room-btn${r.id===k.currentRoom?' active':''}" data-env-room="${r.id}">${envTr(r.name)}${r.id===k.currentRoom?' · ●':''}</button>`).join('')}</div>
+ <h2>${envTr('Discovered rooms')}</h2><div class="env-room-list">${explored.map(r=>`<button class="env-room-btn${r.id===k.currentRoom?' active':''}" data-env-room="${r.id}" ${canMove(r.id)?'':'disabled'}>${envTr(r.name)}${r.id===k.currentRoom?' · ●':''}</button>`).join('')}</div>
  ${neighbors.length?`<div class="env-card"><b>${envTr('Unexplored area')}</b><p>${envTr('Explore nearby area')}</p><div class="env-room-list">${neighbors.map(r=>`<button class="env-room-btn secondary" data-env-frontier="${r.id}">＋ ${envTr('Explore this area')}</button>`).join('')}</div></div>`:''}
  <h2>${envTr('Objects in this room')}</h2><div class="env-card">${objects.length?`<div class="env-object-list">${objects.map(o=>`<button class="env-object" data-env-object="${o.id}"><span>${envObjectIcon(o.kind)}</span><b>${envTr(o.name)}</b><small>${o.kind==='animal'?envTr('A family pet'):o.pickable?envTr('Pick Up'):'·'}</small></button>`).join('')}</div>`:`<p>${envTr('No objects discovered yet. Look around to learn more.')}</p>`}
  ${S.task?.type==='move'?`<p>${envTr('You are moving')}: ${envTr(S.task.label)} · <span id="env-move-left">${Math.max(0,Math.ceil((S.task.end-Date.now())/1000))}s</span> <button class="btn secondary" data-env-stop>Stop</button></p>`:''}
@@ -354,10 +367,27 @@ function drawEnvironmentMap(canvas){
   if(from&&to){const p=Math.max(0,Math.min(1,(Date.now()-t.segmentStart)/t.segmentDuration)),x1=from.x*120+60,y1=from.y*90+45,x2=to.x*120+60,y2=to.y*90+45;c.strokeStyle='#f7d38b';c.lineWidth=4;c.setLineDash([6,4]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);c.fillStyle='#fff';c.beginPath();c.arc(x1+(x2-x1)*p,y1+(y2-y1)*p,6,0,Math.PI*2);c.fill();c.strokeStyle='#354c38';c.lineWidth=2;c.stroke()}
  }
 }
+function envRenderObjectSheet(layer,id){
+ const found=envObjectById(id),body=layer.querySelector('.body');
+ if(!body)return;
+ const accessible=found&&envState().discoveredObjects.includes(id)&&!found.object.pickedBy&&found.room.id===environmentCurrentRoom();
+ const actions=accessible?envObjectActions(found.object):[];
+ const signature=JSON.stringify([accessible,actions]);
+ if(layer.dataset.envActionSignature===signature)return;
+ layer.dataset.envActionSignature=signature;
+ body.innerHTML=(accessible?`<p>${envTr(found.room.name)} · ${envTr(found.object.kind==='animal'?'A family pet':'Objects in this room')}</p>`:'')+
+  (actions.length?actions.map((a,i)=>`<button class="btn secondary" data-env-do="${i}">${envTr(a[0])} · ${actionTimeLabel(a[1])}</button>`).join(''):`<p>${envTr('No actions currently available.')}</p>`);
+ body.querySelectorAll('[data-env-do]').forEach(b=>b.onclick=()=>{const a=actions[Number(b.dataset.envDo)];layer.querySelector('.close').click();beginDailyActionData(a)});
+}
+function envRefreshObjectSheets(){
+ for(const layer of stack)if(layer.dataset.envObjectId)envRenderObjectSheet(layer,layer.dataset.envObjectId)
+}
 function envOpenObject(id){
- const found=envObjectById(id);if(!found||!envState().discoveredObjects.includes(id)||found.object.pickedBy)return;
- const {room,object:o}=found,actions=envObjectActions(o),sheet=openSheet(envTr(o.name),`<p>${envTr(room.name)} · ${envTr(o.kind==='animal'?'A family pet':'Objects in this room')}</p>${actions.map((a,i)=>`<button class="btn secondary" data-env-do="${i}">${envTr(a[0])} · ${actionTimeLabel(a[1])}</button>`).join('')||'<p>—</p>'}`);
- sheet.querySelectorAll('[data-env-do]').forEach(b=>b.onclick=()=>{const a=actions[Number(b.dataset.envDo)];sheet.querySelector('.close').click();beginDailyActionData(a)});
+ const found=envObjectById(id);
+ if(!found||!envState().discoveredObjects.includes(id)||found.object.pickedBy||found.room.id!==environmentCurrentRoom()){
+  if(typeof availabilityReject==='function')availabilityReject('That object is no longer accessible.');return
+ }
+ const layer=openSheet(envTr(found.object.name),'');layer.dataset.envObjectId=id;envRenderObjectSheet(layer,id)
 }
 function environmentOnActionComplete(t,record){
  if(!record)return;
