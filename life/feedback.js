@@ -8,18 +8,18 @@ function animationEnabled(){return !!av.animation}
 const MOTION_GROUPS={
  cry:['Cry for attention','Cry'],
  stretch:['Stretch'],clap:['Clap'],laugh:['Laugh'],wave:['Wave'],hello:['Say Hello'],pickup:['Pick Up'],touch:['Touch'],pet:['Pet'],
- smile:['Smile','Babble back'],
- observe:['Watch the room','Look around','Look Around','Observe plants','Stare','Watch the others','Look around the cart','Wander and think'],
+ smile:['Smile','Babble back','Smile at family'],
+ observe:['Observe family','Watch the room','Look around','Look Around','Observe plants','Stare','Watch the others','Look around the cart','Wander and think'],
  reach:['Reach for something','Reach out','Show what you found'],
  listen:['Listen to a voice','Listen quietly','Ask about the war he saw'],
- play:['Play','Play together','Invent a fairer game'],
+ play:['Play with family','Play','Play together','Invent a fairer game'],
  read:['Practise words','Follow an interest','Study','Read a book','Study hard','Knowledge','Ask questions'],
  train:['Train your body','Practise a skill','Try to walk','Race him','Ask to learn','Strength'],
  craft:['Prepare a meal','Help at home','Try a trade','Village work','Help all season','Help the family','Help repair it'],
- talk:['Spend time with friends','Visit friends','Time with family','Manage family matters','Teach the young','Advise neighbours','Tell family stories','Sit with old friends','Chat with family','Chat with classmates','Organise the children','Serve the community','Gather helpers','Share your experience','Tell its story','Help sell goods'],
+ talk:['Call for mother','Call for father','Talk with family','Ask for help','Spend time with friends','Visit friends','Time with family','Manage family matters','Teach the young','Advise neighbours','Tell family stories','Sit with old friends','Chat with family','Chat with classmates','Organise the children','Serve the community','Gather helpers','Share your experience','Tell its story','Help sell goods'],
  walk:['Explore nearby','Explore further','Travel and explore','Walk the land','Outing with family','Take a walk','Fetch an adult','Walk away'],
- rest:['Wash','Rest in the sun','Rest','Reflect on your life','Fall asleep beside her','Stay home','Keep it close','Let them find their way','Ignore him','Turn away'],
- care:['Eat a meal','Cuddle with family','Care for it','A new child','A new life'],
+ rest:['Wait quietly','Wash','Rest in the sun','Rest','Reflect on your life','Fall asleep beside her','Stay home','Keep it close','Let them find their way','Ignore him','Turn away'],
+ care:['Eat a meal','Cuddle with family','Care for it','A new child','A new life','Reach for mother','Reach for father','Reach for family'],
  gift:['Give a gift','Send a gift'],
  wedding:['A wedding'],
  death:['End of life']
@@ -33,7 +33,8 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
  const beat=t%12,slow=a>=65?Math.floor(t/2):t,walk=slow%24;
  const stride=hero&&k==='walk',exercise=hero&&k==='train',play=hero&&k==='play',crouch=hero&&(k==='pickup'||k==='pet');
  const move=stride||exercise||play,offset=stride?Math.round(3*Math.sin(walk*Math.PI/12)):play?Math.round(2*Math.sin(beat*Math.PI/6)):0;
- const head=hero&&k==='observe'?(t%32<10?-1:t%32<22?0:1):hero&&k==='listen'&&act.target?1:0;
+ const idleBaby=hero&&k==='idle-baby',idleChild=hero&&k==='idle-child',idleAdult=hero&&k==='idle-adult',idleElder=hero&&k==='idle-elder',idleWorried=hero&&k==='idle-worried';
+ const head=hero&&(k==='observe'||idleBaby||idleChild||idleAdult||idleElder)?(t%48<12?-1:t%48<34?0:1):hero&&k==='listen'&&act.target?1:0;
  const rest=hero&&k==='rest',infant=a<3,xx=x+offset;
  const skin=L.skin,cloth=L.cloth,hair=a>=65?'#c9ccd1':a>=45?'#8d857f':L.hair;
  if(rest){
@@ -44,7 +45,8 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
   if(!infant)box(g,INK,xx+11,46,3,2);if(t%20<8)box(g,cloth,xx+5,43,3,1);
   return
  }
- const bob=hero&&k==='cry'&&beat<3?1:exercise&&beat<5?1:play&&beat<3?1:0;
+ const bob=hero&&k==='cry'&&beat<3?1:exercise&&beat<5?1:play&&beat<3?1:
+  idleBaby&&t%28<5?1:idleChild&&t%34<4?1:idleAdult&&t%40<18?(t%40<9?1:0):idleElder&&t%56<8?1:0;
  const y=52-s-bob+(crouch?3:0),h=Math.max(4,Math.round(s*.45)),body=Math.max(4,s-h),foot=infant?1:2,arm=Math.max(2,Math.round(s*.25));
  box(g,'#00000033',xx-1,51,11,2);
  if(L.p?.sex==='F'&&!infant)box(g,hair,xx-1+head,y+1,11,h+1);
@@ -56,12 +58,26 @@ function drawActionActor(g,id,L,a,s,x,t,act,i){
  if(hero&&k==='cry'){box(g,INK,xx+2,eyeY,2,1);box(g,INK,xx+5,eyeY,2,1);box(g,'#a8584a',xx+4,mouthY,2,2);box(g,'#8cd7f5',xx+2,eyeY+1+t%3,1,2);box(g,'#8cd7f5',xx+6,eyeY+1+(t+1)%3,1,2)}
  else{
   box(g,blink?INK:L.eye,xx+2+head,eyeY,blink?2:1,1);box(g,blink?INK:L.eye,xx+6+head,eyeY,1,1);
-  if(hero&&['smile','laugh','wedding','reward','game'].includes(k)){box(g,'#a8584a',xx+3,mouthY,3,1);box(g,'#a8584a',xx+2,mouthY-1,1,1);box(g,'#a8584a',xx+6,mouthY-1,1,1)}
+  if(hero&&(['smile','laugh','wedding','reward','game'].includes(k)||(idleBaby&&t%64<5)||(idleChild&&t%70<5))){box(g,'#a8584a',xx+3,mouthY,3,1);box(g,'#a8584a',xx+2,mouthY-1,1,1);box(g,'#a8584a',xx+6,mouthY-1,1,1)}
   else box(g,'#a8584a',xx+4+head,mouthY,2,hero&&k==='talk'&&beat<4||other&&k==='listen'&&beat<4?2:1)
  }
  const shoulder=y+h+1,gesture=hero&&['reach','gift','train','craft','play','talk','care','wedding','stretch','clap','wave','hello','pickup','touch','pet'].includes(k)||other&&['talk','listen','gift','care','wedding'].includes(k);
  const lift=gesture?(beat<5?arm-1:Math.max(0,arm-2)):0;
- if(hero&&k==='stretch'){
+ if(idleBaby){
+  const flutter=t%18<9?1:0;box(g,skin,xx-1,shoulder-flutter,2,arm);box(g,skin,xx+8,shoulder-(1-flutter),2,arm);
+  box(g,cloth,xx+1,y+s-2,2,2);box(g,cloth,xx+6,y+s-2-(t%24<5?1:0),2,2);
+ }else if(idleChild){
+  box(g,skin,xx-1,shoulder-(beat<4?1:0),2,arm);box(g,skin,xx+8,shoulder-(beat>5?1:0),2,arm);
+  if(t%36<6)box(g,'#d5a34f',xx+10,shoulder+2,3,3);
+ }else if(idleAdult){
+  box(g,skin,xx-1,shoulder,2,arm);box(g,skin,xx+8,shoulder-(t%30<5?1:0),2,arm);
+  box(g,cloth,xx+3,y+h+3+(t%40<18?1:0),3,2);
+ }else if(idleElder){
+  box(g,skin,xx-1,shoulder+1,2,arm);box(g,skin,xx+8,shoulder,2,arm);
+  box(g,'#8b765d',xx+9,shoulder+arm-1,2,6);
+ }else if(idleWorried){
+  box(g,skin,xx+1,shoulder+1,2,arm);box(g,skin,xx+6,shoulder+1,2,arm);
+ }else if(hero&&k==='stretch'){
   box(g,skin,xx+1,shoulder-6,2,7);box(g,skin,xx+7,shoulder-6,2,7);box(g,skin,xx,shoulder-7,3,2);box(g,skin,xx+7,shoulder-7,3,2);
  }else if(hero&&k==='clap'){
   box(g,skin,xx+1,shoulder-1,3,arm);box(g,skin,xx+6,shoulder-1,3,arm);box(g,skin,xx+3,shoulder-1,3,2);box(g,skin,xx+5,shoulder-1,3,2);

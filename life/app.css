@@ -57,3 +57,7 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
 nav button{min-width:0;padding-left:2px;padding-right:2px;font-size:clamp(9px,2.8vw,12px);white-space:nowrap}
 nav button svg{width:19px;height:19px;flex:none}
+
+.ambient-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.ambient-choice{flex:1 1 145px;min-width:0;text-align:left;white-space:normal;line-height:1.3;padding:9px 11px;font-size:13px}
+#life .card small{line-height:1.55}

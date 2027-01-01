@@ -7,6 +7,8 @@ const ZH_PATTERNS=[["You are moving: (.+?)\\.","正在移动：$1。"],["(\\d+) 
 // Presentation-only localization. Do not mutate IDs, stored records, choices or numeric values.
 let language='en';try{language=localStorage.getItem('le-language')==='zh'?'zh':'en'}catch(e){}
 ZH_PATTERNS.unshift(["Grew up in a (.+?)\\.","在$1中长大。"],["Learned a trade: (.+?)\\.","学会了职业技能：$1。"]);
+Object.assign(ZH,{"Reach for mother": "向母亲伸手", "Reach for father": "向父亲伸手", "Reach for family": "向家人伸手", "Call for mother": "呼唤母亲", "Call for father": "呼唤父亲", "Smile at family": "向家人微笑", "Talk with family": "与家人交谈", "Play with family": "与家人一起玩", "Observe family": "观察家人", "Wait quietly": "安静等待", "Ask for help": "寻求帮助", "Nearby family": "附近的家人", "Mother": "母亲", "Father": "父亲", "is at home": "在家", "is resting": "正在休息", "is reading": "正在阅读", "is working": "正在工作", "is caring for family": "正在照顾家人", "is talking with family": "正在与家人交谈", "is on the way": "正在赶来", "No family members are nearby.": "附近没有家人。", "You are alone in the": "你独自在", "You are in the": "你现在位于", "at the market": "在集市", "at the field": "在田野", "at the workshop": "在工作间", "at school": "在学校", "in the village": "在村庄", "in the garden": "在花园", "in the kitchen": "在厨房", "in the living room": "在客厅", "in the bedroom": "在卧室", "The family member is busy.": "这位家人目前正忙。", "Your mother is on the way.": "母亲正在赶来。", "Your father is on the way.": "父亲正在赶来。", "Current location": "当前位置", "Daily life": "日常生活", "Response": "回应", "warm": "热情", "friendly": "友好", "reserved": "含蓄", "brief": "简短", "declined": "婉拒"});
+ZH_PATTERNS.unshift(["Talk with ([A-Z][A-Za-z]+)","与$1交谈"],["Play with ([A-Z][A-Za-z]+)","与$1一起玩"],["Reach for ([A-Z][A-Za-z]+)","向$1伸手"],["Smile at ([A-Z][A-Za-z]+)","向$1微笑"],["Watch ([A-Z][A-Za-z]+)","观察$1"],["Observe ([A-Z][A-Za-z]+)","观察$1"],["Ask ([A-Z][A-Za-z]+) for help","向$1寻求帮助"],["(.+?) is on the way","$1正在赶来"],["(.+?) is resting \\((.+?)\\)","$1正在$2休息"],["(.+?) is reading \\((.+?)\\)","$1正在$2阅读"],["(.+?) is working \\((.+?)\\)","$1正在$2工作"],["(.+?) is caring for family \\((.+?)\\)","$1正在$2照顾家人"],["(.+?) is talking with family \\((.+?)\\)","$1正在$2与家人交谈"],["You are alone in the (.+?)\\.","你独自在$1。"],["You are in the (.+?)\\.","你现在位于$1。"]);
 const originalText=new WeakMap(),originalAttr=new WeakMap();
 const escapeRE=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const phraseRE=new RegExp('(?<![A-Za-z])(?:'+Object.keys(ZH).sort((a,b)=>b.length-a.length).map(escapeRE).join('|')+')(?![A-Za-z])','g');
@@ -18,7 +20,7 @@ function translate(s){
  const names=[S.name,...Object.values(S.people||{}).map(p=>p.name)].filter(Boolean);
  // Dynamic grammar is applied first; names remain unchanged in the captured text.
  for(const [p,r] of ZH_PATTERNS)s=s.replace(new RegExp(p,'g'),r);
- const keep=[];for(const n of new Set(names)){if(n&&ZH[n])s=s.replace(new RegExp('(?<![A-Za-z])'+escapeRE(n)+'(?![A-Za-z])','g'),()=>'\uE000'+(keep.push(n)-1)+'\uE001')}
+ const keep=[];for(const n of new Set(names)){if(n)s=s.replace(new RegExp('(?<![A-Za-z])'+escapeRE(n)+'(?![A-Za-z])','g'),()=>'\uE000'+(keep.push(n)-1)+'\uE001')}
  s=s.replace(phraseRE,m=>ZH[m]);return s.replace(/\uE000(\d+)\uE001/g,(_,i)=>keep[+i]);
 }
 function localize(root){

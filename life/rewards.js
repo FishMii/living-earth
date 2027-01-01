@@ -39,7 +39,13 @@ const ACTION_REWARDS={
  'Pick Up':['Physical','Crafting','Content'],'Touch':['Intelligence','Observation','Calm'],
  'Pet':['Social','Language','Content'],'Prepare a meal':['Physical','Crafting','Content'],
  'Eat a meal':['Personality','Language','Content'],'Wash':['Personality','Observation','Calm'],
- 'Observe plants':['Intelligence','Observation','Calm']
+ 'Observe plants':['Intelligence','Observation','Calm'],
+ 'Reach for mother':['Social','Language','Content'],'Reach for father':['Social','Language','Content'],
+ 'Reach for family':['Social','Language','Content'],'Call for mother':['Social','Language','Calm'],
+ 'Call for father':['Social','Language','Calm'],'Smile at family':['Social','Language','Content'],
+ 'Talk with family':['Social','Language','Content'],'Play with family':['Social','Physical Training','Content'],
+ 'Observe family':['Intelligence','Observation','Calm'],'Wait quietly':['Personality','Memory','Calm'],
+ 'Ask for help':['Social','Language','Content']
 };
 // Integer XP, fractional attribute points (the existing 5-point level scale is unchanged).
 // The first three daily repetitions retain 100/50/25%; later ones give a small 5% tail.
@@ -89,7 +95,7 @@ const rewardHTML=r=>{const lines=Object.entries(r.attrs).map(([k,v])=>`${k} +${v
  if(r.person&&r.trust)lines.push(`${r.person}: Trust +${r.trust}`);
  if(r.mood)lines.push(`Mood: ${r.mood}`);
  if(r.points)lines.push(`${r.category} +${r.points}`);
- if(r.cells)lines.push(`Map cells explored: ${r.cells}`);if(r.location)lines.push(`Location: ${r.location}`);if(r.item)lines.push(`Picked up: ${r.item}`);if(r.pet)lines.push(`Bond with ${r.pet}: ${r.petBond}`);
+ if(r.cells)lines.push(`Map cells explored: ${r.cells}`);if(r.location)lines.push(`Location: ${r.location}`);if(r.item)lines.push(`Picked up: ${r.item}`);if(r.pet)lines.push(`Bond with ${r.pet}: ${r.petBond}`);if(r.response)lines.push(`Response: ${r.response}`);
  return `<b>${r.label} · ${r.fraction===1?'Completed':'Stopped'} (${Math.floor(r.fraction*100)}%)</b><br><small>${lines.join('<br>')||'No growth earned.'}</small>`};
 const rewardWorld=world_;world_=()=>{rewardWorld();const r=S.actionHistory?.at(-1);if(r&&!S.task&&!S.dead&&Date.now()-r.time<3600000)$('life').insertAdjacentHTML('afterbegin',`<div class="card"><h2>Action result</h2>${rewardHTML(r)}</div>`)};
 const rewardPeople=people;people=()=>{rewardPeople();$('profile').insertAdjacentHTML('beforeend',`<h2>Growth history</h2>${(S.actionHistory||[]).slice(-30).reverse().map(r=>`<div class="card"><small>${new Date(r.time).toLocaleString(document.documentElement.lang)}</small><br>${rewardHTML(r)}</div>`).join('')||'<p>No actions recorded yet.</p>'}`)};
