@@ -22,3 +22,5 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .date{display:inline-block;margin-bottom:var(--space-2)}
 .earth-bottom details{pointer-events:auto;background:#1c2e38ee;border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
 #earth .earth-bottom p{margin:var(--space-2) 0 0;font-size:var(--text-caption)}
+
+:lang(zh-CN) body,:lang(zh-CN) button,:lang(zh-CN) select,:lang(zh-CN) textarea{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif} .btn,.card,small{overflow-wrap:anywhere}

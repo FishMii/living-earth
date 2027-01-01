@@ -43,7 +43,7 @@ nextLife=kind=>{const old=S,same=kind==='same';let pair;if(same){if(old.dead.nat
  else{pair=[make({sex:'F',born:worldYears()-rnd(22,34)}),make({sex:'M',born:worldYears()-rnd(23,38)})];marry(pair[0].id,pair[1].id)}
  const child=birth(pair[0].id,pair[1].id),renown=Object.values(old.points).reduce((a,b)=>a+b,0),keep={people:old.people,pn:old.pn,famlog:old.famlog,simYear:old.simYear,npcDie:old.npcDie,world0:old.world0,gen:old.gen+1,renown:same?renown:0,
   history:[...old.history,{gen:old.gen,name:old.name,age:old.dead.age,cause:old.dead.cause,points:renown,log:old.log,notes:old.notes,family:same,id:old.me}]};
- newLife();upgrade();Object.assign(S,keep,{me:child.id,name:child.name,sex:child.sex==='F'?'Girl':'Boy',attr:[...child.attr],known:{},dieAt:keep.npcDie[child.id]});
+ newLife();upgrade();S.mind={};Object.assign(S,keep,{me:child.id,name:child.name,sex:child.sex==='F'?'Girl':'Boy',attr:[...child.attr],known:{},dieAt:keep.npcDie[child.id]});
  const m=pair[0],f=pair[1];S.slot={mum:m.id,dad:f.id,gran:m.m||f.m||'none'};if(same){const r=relations(child.id);note(`${old.name} is remembered; ${child.name} continues the family${r[old.me]?' as their '+relations(old.me)[child.id]?.toLowerCase():''}.`)}
  S.log=[`Born to ${m.name} and ${f.name}.`];setup();sync();compose();center();render()};
 function alert_(t){openSheet('Family line',`<p>${t}</p>`)}
