@@ -8,18 +8,11 @@ function lookOf(id){const p=S.people?.[id],s=seedOf(id),[hair,eyes]=p?p.look:['b
  const role=p?.job||ORIG[id]?.[1]||'',job=Object.keys(JOB).find(k=>role.includes(k));
  return{s,p,hair:HAIR[hair.split(' ')[0]],eye:EYES[eyes.split(' ')[0]],skin:SKIN[s%4],cloth:job?JOB[job]:['#C9785D','#3E7C72','#6F9A55','#5B9FC4','#b58a3c'][s%5]}}
 const ageOf=id=>id===S.me?age():Math.floor(Math.min(worldYears()-S.people[id].born,S.npcDie[id]));
-const cache={};
-// the seed and inherited colours stay the same at every age; only proportions, wrinkles and greying change
-function portrait(id){if(!S.people?.[id])return '';const a=ageOf(id),st=RULE.stages.filter(x=>a>=x[0]).length-1,key=id+st+S.people[id].sex;if(cache[key])return cache[key];
- const L=lookOf(id),c=Object.assign(document.createElement('canvas'),{width:32,height:32}),g=c.getContext('2d'),hair=st===5?'#c9ccd1':st===4?'#8d857f':L.hair;
- const w=st===0?20:st===1?18:16,x=16-w/2,top=st===0?9:7,h=st<2?16:18,long=S.people[id].sex==='F'&&st>0;
- box(g,'#DCEAF0',0,0,32,32);if(long)box(g,hair,x-2,top,w+4,h+4);
- box(g,L.cloth,6,top+h,20,32-top-h);box(g,L.skin,13,top+h-1,6,3);box(g,L.skin,x,top,w,h);box(g,L.skin,x-1,top+8,1,3);box(g,L.skin,x+w,top+8,1,3);
- if(st===0){box(g,hair,14,top-1,4,3)}else{box(g,hair,x-1,top-3,w+2,6);box(g,hair,x-1,top+2,2,6);box(g,hair,x+w-1,top+2,2,6);if(L.s%2)box(g,hair,x+1,top+3,w/2,2);else box(g,hair,x+w/2,top+3,w/2-1,2)}
- const ey=top+(st===0?9:8),d=3+(L.s>>3)%2;for(const ex of [16-d-2,16+d]){box(g,'#fff',ex,ey,2,2);box(g,L.eye,ex,ey,st<2?2:1,2)}
- box(g,'#a8584a',14,ey+5,4,1);if((L.s>>5)%3===0){box(g,'#c9785d',x+2,ey+3,1,1);box(g,'#c9785d',x+w-3,ey+3,1,1)}
- if(st>=4){box(g,'#00000033',x+2,ey+3,3,1);box(g,'#00000033',x+w-5,ey+3,3,1)}if(st===5)box(g,'#00000033',x+3,top+5,w-6,1);
- return cache[key]=c.toDataURL()}
+// Character Foundation: shared deterministic illustration for all portraits.
+function portrait(id){
+ const p=S.people?.[id];if(!p)return '';
+ const a=ageOf(id);return LECharacterArt.portrait(id,lookOf(id),p,Number.isFinite(a)?Math.max(0,a):0);
+}
 const pic=(id,cls='face')=>{const u=portrait(id);return u?`<img class="${cls}" src="${u}" alt="">`:''};
 // weather is derived from the real date in 3-hour blocks
 const weather=()=>{const d=new Date(),r=seedOf(d.toDateString()+(d.getHours()/3|0))%10;return r<5?'Clear':r<7?'Cloudy':seasonName(d.getMonth())==='Winter'?'Snow':'Rain'};
