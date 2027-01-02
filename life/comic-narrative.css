@@ -1,0 +1,68 @@
+/* Living Earth: Animated Environment & Comic Narrative V1.0.
+   Scoped to #scene and the new comic overlay. No atlas, clock or nav styles. */
+#earth #scene .le-env-shell{max-width:640px;margin:0 auto 12px}
+#earth #scene .le-env-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+#earth #scene .le-env-heading h2{margin:0;color:#375747;font-size:18px}
+#earth #scene .le-env-live{font-size:10px;color:#587553;letter-spacing:.04em;white-space:nowrap}
+#earth #scene .le-env-frame{border:2px solid #a58d60;border-radius:15px;overflow:hidden;background:#e8e5c7;box-shadow:0 3px 9px #49313a12}
+#earth #scene .le-env-frame svg{display:block;width:100%;height:auto;aspect-ratio:5/3}
+#earth #scene .le-env-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#53694e;margin:7px 2px}
+#earth #scene .le-env-roster{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#earth #scene .le-env-person{display:flex;align-items:center;gap:5px;padding:3px 7px 3px 3px;background:#e9eedf;border:1px solid #d6ddca;border-radius:20px;font-size:11px;color:#36533e;max-width:100%;overflow-wrap:anywhere}
+#earth #scene .le-env-person img{width:25px;height:25px;border-radius:50%;object-fit:cover;flex:none}
+#earth #scene .le-env-event{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:8px;text-align:left;border:1px solid #d7b875;background:#fff2d2;color:#674a2c;border-radius:11px;padding:10px 12px;font:inherit;font-size:13px;min-height:44px;cursor:pointer}
+#earth #scene .le-env-event[hidden],#earth #scene .le-env-roster[hidden],#earth #scene .le-env-result[hidden]{display:none!important}
+#earth #scene .le-env-result{display:block;width:100%;margin:6px 0 0;text-align:left;border:1px solid #d2ddc7;background:#f1f5e8;color:#375747;border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;min-height:44px}
+#earth #life .le-comic-original{display:none!important}
+#earth #life .le-comic-open{width:100%;margin:6px 0 0}
+.le-env-art .le-cloud{animation:le-cloud 44s linear infinite}
+.le-env-art .le-cloud-slow{animation:le-cloud 64s linear infinite}
+.le-env-art .le-leaves{transform-box:fill-box;transform-origin:50% 95%;animation:le-sway 5.5s ease-in-out infinite}
+.le-env-art .le-flame{transform-box:fill-box;transform-origin:50% 100%;animation:le-flame 2.8s ease-in-out infinite}
+.le-env-art .le-glow{animation:le-glow 5s ease-in-out infinite}
+.le-env-art .le-water{animation:le-water 6s linear infinite}
+.le-env-art .le-weather{animation:le-weather 2.7s linear infinite}
+.le-env-art .le-snow{animation-duration:9s}
+.le-env-art .le-spark{animation:le-glow 4.2s ease-in-out infinite}
+.le-env-art .le-spark:nth-child(2n){animation-delay:-2s}
+.le-env-art[data-paused="true"] *{animation-play-state:paused!important}
+@keyframes le-cloud{from{transform:translateX(0)}to{transform:translateX(1000px)}}
+@keyframes le-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes le-flame{0%,100%{transform:scale(.95,1);opacity:.92}50%{transform:scale(1.04,.91);opacity:1}}
+@keyframes le-glow{0%,100%{opacity:.48}50%{opacity:.85}}
+@keyframes le-water{from{stroke-dashoffset:0}to{stroke-dashoffset:-96}}
+@keyframes le-weather{from{transform:translateY(0)}to{transform:translateY(600px)}}
+#le-comic-overlay{position:fixed;inset:0;z-index:2147483000;visibility:hidden;pointer-events:none;font:inherit;color:#382e3c}
+#le-comic-overlay[data-open="true"]{visibility:visible;pointer-events:auto}
+#le-comic-overlay .le-comic-shade{position:absolute;inset:0;background:#263d38a8;opacity:0;transition:opacity .24s ease}
+#le-comic-overlay[data-open="true"] .le-comic-shade{opacity:1}
+#le-comic-overlay .le-comic-drawer{position:absolute;right:0;top:0;bottom:0;width:min(100%,510px);box-sizing:border-box;background:#fff8e7;box-shadow:-12px 0 40px #1d302b33;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.7,.25,1);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);text-align:left}
+#le-comic-overlay[data-open="true"] .le-comic-drawer{transform:translateX(0)}
+#le-comic-overlay .le-comic-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #d8c49a;background:#f5edd6;flex:none}
+#le-comic-overlay .le-comic-kicker{font-size:10px;letter-spacing:.09em;color:#886c3d;font-weight:700}
+#le-comic-overlay .le-comic-header h2{font-size:20px;line-height:1.25;color:#35533e;margin:4px 0 0;overflow-wrap:anywhere}
+#le-comic-overlay button{font:inherit;cursor:pointer;touch-action:manipulation}
+#le-comic-overlay button:focus-visible{outline:3px solid #d4a34e;outline-offset:2px}
+#le-comic-overlay .le-comic-close{flex:none;width:44px;height:44px;border:1px solid #d2c6a5;border-radius:50%;background:#fffaf0;color:#35533e;font-size:25px;line-height:1}
+#le-comic-overlay .le-comic-body{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:15px 16px 22px;flex:1;min-height:0}
+#le-comic-overlay .le-comic-panel{margin:0 0 12px;border:2px solid #49313a;border-radius:12px;overflow:hidden;background:#fff3d6}
+#le-comic-overlay .le-comic-panel img{display:block;width:100%;height:auto;aspect-ratio:5/3;object-fit:contain}
+#le-comic-overlay .le-comic-panel figcaption{padding:6px 10px;background:#f5e9cb;color:#77573d;font-size:11px;font-weight:600}
+#le-comic-overlay .le-comic-description{font-size:16px;line-height:1.6;color:#463d39;margin:12px 0 14px;overflow-wrap:anywhere}
+#le-comic-overlay .le-comic-note{font-size:12px;color:#6b725f;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
+#le-comic-overlay .le-comic-dialogue{padding:10px 12px;background:#fffdf4;border:1px solid #d5c6a5;border-radius:12px;margin:10px 0}
+#le-comic-overlay .le-comic-choices{display:grid;gap:8px;margin:12px 0}
+#le-comic-overlay .le-comic-choices h3{font-size:13px;color:#6c795d;margin:0 0 2px}
+#le-comic-overlay .le-comic-choice,#le-comic-overlay .le-comic-return{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:12px 14px;border:1px solid #66845a;border-radius:11px;background:#e8eedc;color:#35533e;text-align:left;font-weight:600;overflow-wrap:anywhere}
+#le-comic-overlay .le-comic-choice:active{background:#d3e0c6}
+#le-comic-overlay .le-comic-choice:disabled{opacity:.5;cursor:default}
+#le-comic-overlay .le-comic-return{background:#426b4c;color:#fff;text-align:center;margin-top:14px}
+#le-comic-overlay .le-comic-error{color:#9b3e38;font-size:13px;line-height:1.5}
+#le-comic-overlay .le-comic-error:empty{display:none}
+@media(prefers-reduced-motion:reduce){.le-env-art *{animation:none!important}#le-comic-overlay .le-comic-drawer,#le-comic-overlay .le-comic-shade{transition:none}}
+#le-comic-overlay[data-motion="off"] .le-comic-drawer,#le-comic-overlay[data-motion="off"] .le-comic-shade{transition:none}
+
+#le-comic-overlay{transition:visibility 0s linear .28s}
+#le-comic-overlay[data-open="true"]{transition-delay:0s}
+@media(prefers-reduced-motion:reduce){#le-comic-overlay{transition:none}}
+#le-comic-overlay[data-motion="off"]{transition:none}
