@@ -66,3 +66,28 @@
 #le-comic-overlay[data-open="true"]{transition-delay:0s}
 @media(prefers-reduced-motion:reduce){#le-comic-overlay{transition:none}}
 #le-comic-overlay[data-motion="off"]{transition:none}
+
+/* Official V2.0 visual treatment. Scope is scene and comic only. */
+#earth #scene .le-env-shell{padding:9px;background:#fff9e8;border:1.5px solid #d1b77f;border-radius:17px;box-shadow:inset 0 0 0 3px #fffdf3}
+#earth #scene .le-env-heading{margin:0 0 8px;align-items:center}
+#earth #scene .le-env-heading h2{padding:5px 13px;background:#426b45;color:#fff8df;border:1px solid #2f523b;border-radius:7px 11px 7px 11px;font-size:16px;box-shadow:inset 0 1px 0 #83a46d}
+#earth #scene .le-env-frame{border:2px solid #416245;border-radius:12px;box-shadow:0 2px 0 #c9b481;isolation:isolate}
+#earth #scene .le-env-frame svg{overflow:hidden}
+#earth #scene .le-env-event{background:#e4edaa;border:1.5px solid #83a34b;color:#35513a;font-weight:700}
+#earth #scene .le-env-result{background:#fff0cd;border-color:#d6b47a}
+#le-comic-overlay .le-comic-drawer{background:#fff5db;border-left:2px solid #b18b54}
+#le-comic-overlay .le-comic-header{background:#e8edcf;border-bottom:2px solid #a7b47d}
+#le-comic-overlay .le-comic-kicker{color:#55794b}
+#le-comic-overlay .le-comic-close{background:#bd8845;color:#fff7df;border:2px solid #805b39;box-shadow:inset 0 1px 0 #e9bf7a}
+#le-comic-overlay .le-comic-panel{border:2px solid #594335;box-shadow:0 0 0 3px #f8e9c6;margin:3px 3px 16px;border-radius:10px}
+#le-comic-overlay .le-comic-panel figcaption{background:#f3dfb4;color:#76502f}
+#le-comic-overlay .le-comic-description{padding:11px 13px;background:#fffaf0;border:1px solid #dfc58d;border-radius:10px}
+#le-comic-overlay .le-comic-choice{border:1.5px solid #91a64e;background:#d9eb9d;color:#304b32;box-shadow:inset 0 1px 0 #f3f8cc}
+#le-comic-overlay .le-comic-choice:nth-of-type(2){background:#ffe6ad;border-color:#c9a266;color:#654a2c}
+#le-comic-overlay .le-comic-return{background:#49784b;border-color:#35583b}
+.le-env-art .le-painted-light{animation:le-painted-light 7s ease-in-out infinite}
+.le-env-art .le-painted-lantern{animation:le-painted-lantern 4s ease-in-out infinite}
+.le-env-art .le-painted-smoke{animation:le-painted-smoke 6s linear infinite}
+@keyframes le-painted-light{0%,100%{opacity:.07}50%{opacity:.16}}
+@keyframes le-painted-lantern{0%,100%{filter:brightness(.91)}50%{filter:brightness(1.12)}}
+@keyframes le-painted-smoke{0%{transform:translate(0,12px);opacity:0}25%{opacity:.32}75%{opacity:.20}100%{transform:translate(14px,-28px);opacity:0}}

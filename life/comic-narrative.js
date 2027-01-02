@@ -1,4 +1,4 @@
-/* Living Earth Comic Narrative V1.0.
+/* Living Earth Comic Narrative V2.0.
    Presentation adapter. Never writes saves, time, rewards, NPC schedules or maps.
    Existing settleEventChoice / beginDailyActionData / settleAction own all mutations.
    Event art is a static SVG image composed from the shared character and room references. */
@@ -20,11 +20,11 @@ const roomLabels={bedroom:'卧室',guestroom:'客房',livingroom:'客厅',kitche
 const roomName=id=>zh()?(roomLabels[id]||tr(A.roomNames[id]||id)):(S.environment?.rooms?.find(r=>r.id===id)?.name||A.roomNames[id]||id);
 const context=(room,when=new Date())=>({room:room||environmentCurrentRoom(),home:S.environment?.homeId||'home',season:seasonName(when.getMonth()),weather:weather(),night:when.getHours()<6||when.getHours()>=20,dusk:when.getHours()>=17&&when.getHours()<20});
 const isPresent=(id,room)=>!!id&&id!==S.me&&!!S.people?.[id]&&!S.people[id].dead&&scenePresent(id,room);
-function actor(id,x,exp='neutral',ground=515){
+function actor(id,x,exp='neutral',ground=515,view='front',flip=false){
  const person=S.people?.[id];if(!person)return null;
  return safe(()=>{
   const a=Math.max(0,ageOf(id)||0),identity=LECharacterArt.identity(id,lookOf(id),person);
-  return {id,x,ground,scale:a<3?1.03:a<12?.93:1.05,body:LECharacterArt.body(identity,a,exp,'front')};
+  return {id,x,ground,flip,scale:a<3?1.03:a<12?.93:1.05,body:LECharacterArt.body(identity,a,exp,a<3?'front':view)};
  });
 }
 // Stable event IDs are the original EVENTS titles, not translated display strings.
@@ -36,8 +36,10 @@ function eventPicture(ev,ctx,choice=null,desc=null){
  const def=registry[ev[2]],stage=choice?def?.results?.[choice[0]]||defaultStage:def?.main||defaultStage;
  const ids=choice?[desc?.target]:[...new Set(ev[4].map(c=>c[3]?R(c[3]):null))];
  const target=ids.find(id=>isPresent(id,ctx.room)&&(!choice||desc?.target===id));
- const hero=actor(S.me,target?390:500,stage.expression,526);
- const npc=target?actor(target,590,choice?'smile':'neutral',526):null;
+ const painted=!!A.paintedRooms?.[ctx.room];
+ const ground=painted?535:526;
+ const hero=actor(S.me,target?390:500,stage.expression,ground,target?'threeQuarter':'front');
+ const npc=target?actor(target,590,choice?'smile':'neutral',ground,'threeQuarter',true):null;
  // If the NPC is absent, the image shows only the player's response; no teleport.
  const motif=target?stage.motif:(stage.motif==='quiet'?'quiet':'');
  return {svg:A.scene(ctx,[hero,npc].filter(Boolean),motif),target,asset:def?.id||'shared-room',stage:choice?'result':'main'};
@@ -89,7 +91,7 @@ function refresh(force=false){
  const room=environmentCurrentRoom(),ctx=context(room),shell=host.querySelector('.le-env-shell')||sceneShell(host);
  const frame=shell.querySelector('.le-env-frame'),key=JSON.stringify(ctx);
  let changed=false;
- if(host.dataset.leArtKey!==key){frame.innerHTML=A.scene(ctx);host.dataset.leArtKey=key;changed=true}
+ if(host.dataset.leArtKey!==key){frame.innerHTML=A.scene(ctx);host.dataset.leArtKey=key;frame.dataset.artQuality=A.paintedRooms?.[room]?'illustrated':'placeholder';changed=true}
  set(shell.querySelector('h2'),t('Current Scene','当前场景'));
  set(shell.querySelector('.le-env-live'),t('LIVING ENVIRONMENT','动态环境'));
  set(shell.querySelector('.le-env-meta'),[roomName(room),tr(ctx.weather),tr(ctx.season),S.task?tr(S.task.label):tr('Daily life')].join(' · '));
@@ -246,6 +248,6 @@ settleAction=stopped=>{
 };
 document.addEventListener('visibilitychange',()=>{pauseScene();if(!document.hidden)safe(()=>refresh(true))});
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{pauseScene();if(b.dataset.p==='earth')safe(()=>refresh(true))}));
-window.LEComicNarrative=Object.freeze({version:'1.0.0',registry,openEvent,openLatest,close});
+window.LEComicNarrative=Object.freeze({version:'2.0.0',registry,openEvent,openLatest,close});
 safe(()=>{refresh(true);decorateEvents()});
 })();
