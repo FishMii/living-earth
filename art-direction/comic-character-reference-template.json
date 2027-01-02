@@ -1,0 +1,44 @@
+{
+  "templateVersion": "2.0",
+  "purpose": "Production reference only; never a game save or identity generator.",
+  "personId": "<existing permanent personId>",
+  "appearanceVersion": "<existing version>",
+  "identityRef": "<existing character-profile reference>",
+  "visualRace": "<actual game race>",
+  "ageStage": "<derived from game age>",
+  "outfitRef": "<actual outfit>",
+  "identityAnchors": {
+    "faceShape": null,
+    "eyeShape": null,
+    "eyeColor": null,
+    "hairShape": null,
+    "baseHairColor": null,
+    "skinColor": null,
+    "raceFeatures": [],
+    "uniqueMarks": []
+  },
+  "referenceViews": {
+    "front": null,
+    "threeQuarter": null,
+    "side": null,
+    "back": null
+  },
+  "expressions": {
+    "neutral": null,
+    "smile": null,
+    "happy": null,
+    "surprised": null,
+    "thinking": null,
+    "worried": null,
+    "angry": null,
+    "sad": null
+  },
+  "staticPoses": {
+    "standing": null,
+    "sitting": null,
+    "lying": null,
+    "interaction": null
+  },
+  "approvalStatus": "draft",
+  "notes": "Do not populate with invented appearance; use actual identity. No save mutation."
+}

@@ -1,0 +1,58 @@
+{
+  "version": "2.0",
+  "assets": [
+    {
+      "id": "bedroom-pilot",
+      "source": "references/bedroom-pilot.jpg",
+      "origin": "new generated illustration based on the two visual references",
+      "locationRefs": [
+        "bedroom"
+      ],
+      "status": "pilot awaiting owner approval",
+      "runtime": "embedded JPEG in life/environment-art.js",
+      "characterSafeGround": [
+        390,
+        535,
+        590,
+        535
+      ],
+      "effects": [
+        "window weather",
+        "phase tint",
+        "lantern",
+        "sunlight"
+      ],
+      "limitations": "season/night overlays are transitional, not separately painted backgrounds"
+    },
+    {
+      "id": "village-exterior-reference-crop",
+      "source": "references/village-exterior-reference-crop.jpg",
+      "origin": "crop of supplied Living Earth Visual Reference",
+      "locationRefs": [
+        "garden",
+        "yard",
+        "village"
+      ],
+      "status": "shared temporary exterior",
+      "runtime": "embedded JPEG in life/environment-art.js",
+      "effects": [
+        "smoke",
+        "phase tint",
+        "weather",
+        "light"
+      ],
+      "limitations": "not separate garden/yard art; baked clouds and windmill remain static"
+    }
+  ],
+  "event": {
+    "key": "A warm voice",
+    "main": "current room + actual present participants + song motif",
+    "results": {
+      "Listen quietly": "same room + quiet motif + smile",
+      "Babble back": "same room + answer motif + happy"
+    },
+    "characterSource": "LECharacterArt.identity and body",
+    "status": "integrated pilot, fixture-tested only"
+  },
+  "fallback": "V1 environment SVG templates and existing identity renderer; no invented participants or game-state changes."
+}

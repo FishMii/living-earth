@@ -1,0 +1,136 @@
+{
+  "version": "2.0.0",
+  "status": "official-style-lock",
+  "precedence": "Supersedes V1 motion production guidance; retains identity, age, race and game-state constraints.",
+  "style": "Colorful Whimsical Fantasy Cartoon Illustration",
+  "references": [
+    {
+      "path": "references/fantasy-world-atlas.png",
+      "priority": 1,
+      "role": "world geography and visual language",
+      "immutable": true
+    },
+    {
+      "path": "references/living-earth-visual-reference.png",
+      "priority": 2,
+      "role": "characters, environment, comic and UI"
+    }
+  ],
+  "palette": {
+    "forest": "#315C3C",
+    "leaf": "#8BCB35",
+    "sky": "#38A9E0",
+    "orange": "#E98B32",
+    "gold": "#F4C04C",
+    "cream": "#FFF2D6",
+    "ink": "#533C32",
+    "magic": "#7956B8"
+  },
+  "prohibited": [
+    "photorealism",
+    "traditional anime RPG portraits",
+    "pixel art",
+    "low poly",
+    "realistic 3D",
+    "black and white manga",
+    "complex continuous character animation"
+  ],
+  "character": {
+    "adultHeadRatio": [
+      3,
+      4
+    ],
+    "identityKey": "personId",
+    "runtimeRaceStatus": "Human pilot",
+    "raceVisualGuides": [
+      "Human",
+      "Elf",
+      "Beastkin",
+      "Dwarf",
+      "Dragonkin",
+      "Celestial",
+      "Demonkin",
+      "Aquatic"
+    ],
+    "ageStages": [
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        11
+      ],
+      [
+        12,
+        17
+      ],
+      [
+        18,
+        44
+      ],
+      [
+        45,
+        64
+      ],
+      [
+        65,
+        null
+      ]
+    ],
+    "expressions": [
+      "neutral",
+      "smile",
+      "happy",
+      "surprised",
+      "thinking",
+      "worried",
+      "angry",
+      "sad"
+    ]
+  },
+  "environment": {
+    "mode": "illustrated background with lightweight separate environmental effects",
+    "locationSource": "existing game state",
+    "characterMotion": "static poses only"
+  },
+  "comic": {
+    "mode": "static illustrated panels",
+    "choices": "existing authoritative event settlement",
+    "fallback": "same-style temporary asset",
+    "inventDialogue": false,
+    "inventParticipants": false
+  },
+  "protected": [
+    "world time",
+    "growth",
+    "NPC life",
+    "events",
+    "choices",
+    "rewards",
+    "relationships",
+    "map",
+    "fog",
+    "exploration",
+    "navigation",
+    "save data"
+  ],
+  "pilot": {
+    "event": "A warm voice",
+    "choices": [
+      "Listen quietly",
+      "Babble back"
+    ],
+    "newIllustrationRooms": [
+      "bedroom"
+    ],
+    "referenceCropRooms": [
+      "garden",
+      "yard",
+      "village"
+    ],
+    "remainingRooms": "V1 placeholder",
+    "fullGameRegression": "pending",
+    "iPhoneSafari": "pending"
+  }
+}
