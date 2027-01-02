@@ -1,0 +1,50 @@
+/* Living Earth - World Clock V1.0. All selectors are scoped to the new UI. */
+#earth #clock.le-world-clock {
+  box-sizing: border-box;
+  width: 100%; max-width: 640px;
+  margin: 0 auto 8px; padding: 11px 14px 8px;
+  border: 1px solid #c9b47c; border-radius: 17px;
+  background: linear-gradient(120deg,#fffaf0,#f5efdc);
+  color: #294f3d;
+  box-shadow: inset 0 0 0 3px #fffaf0, 0 2px 6px #564b2510;
+  text-align: left;
+}
+#earth #clock .le-clock-main {
+  display: grid; grid-template-columns: 78px minmax(0,1fr);
+  align-items: center; gap: 12px;
+}
+#earth #clock .le-clock-emblem { display: block; width: 100%; height: auto; }
+#earth #clock .le-clock-kicker {
+  font-size: 10px; letter-spacing: .075em; color: #826a36;
+  font-weight: 650; line-height: 1.35;
+}
+#earth #clock .le-clock-date {
+  font-size: clamp(14px,4vw,18px); font-weight: 650;
+  line-height: 1.4; overflow-wrap: anywhere;
+}
+#earth #clock .le-clock-time {
+  display: block; font-size: clamp(30px,8vw,39px);
+  font-weight: 700; line-height: 1.12; font-variant-numeric: tabular-nums;
+  letter-spacing: .025em; color: #294f3d; white-space: nowrap;
+}
+#earth #clock .le-clock-season {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; color: #49664e; margin-top: 3px; line-height: 1.3;
+}
+#earth #clock .le-season-art { display: flex; align-items: center; }
+#earth #clock .le-clock-season svg { width: 16px; height: 16px; flex: none; }
+#earth #clock .le-clock-rule { display: block; width: 100%; height: 7px; margin-top: 6px; }
+#earth #le-clock-player {
+  box-sizing: border-box; width: 100%; max-width: 640px;
+  margin: 0 auto 12px; padding: 7px 10px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  flex-wrap: wrap; border: 1px solid #d5ddc7; border-radius: 11px;
+  background: #e9eedf; color: #35533c; font-size: 13px; line-height: 1.4;
+}
+#earth #le-clock-player .le-player-icon { width: 15px; height: 15px; flex: none; }
+#earth #le-clock-player .le-player-name { font-weight: 700; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+#earth #le-clock-player .le-player-detail { color: #4d664c; overflow-wrap: anywhere; min-width: 0; }
+@media(max-width:340px) {
+  #earth #clock .le-clock-main { grid-template-columns: 59px minmax(0,1fr); gap: 8px; }
+  #earth #clock.le-world-clock { padding: 10px; }
+}
